@@ -1,0 +1,142 @@
+<div class="feedback-container">
+
+    <div class="page-header">
+
+        <div class="header-left">
+
+
+
+            <div>
+
+                <h2>Feedback Question Management</h2>
+
+                <p>Create, Edit and Manage School Feedback Questions</p>
+
+            </div>
+
+        </div>
+
+        <i class="fas fa-plus add-btn" (click)="addQuestion()"> Question</i>
+
+    </div>
+
+    <div class="table-card">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Sr. No</th>
+                    <th>Question</th>
+                    <th>Type</th>
+                    <th>Values</th>
+                    <th>Updated By</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr *ngFor="let item of questionList; let i = index">
+
+                    <td align="center">{{i+1}}</td>
+
+                    <td class="question">
+                        {{item.SurveyQuestion}}
+                    </td>
+
+                    <td align="center">
+                        <span class="type-badge">
+                            {{item.InputType}}
+                        </span>
+                    </td>
+
+                    <td align="center">{{item.ListofDropValues || '-'}}</td>
+
+                    <td align="center">{{item.UpdatedByUser}}</td>
+
+                    <td align="center">
+                        <i class="fas fa-edit edit-btn" (click)="editQuestion(item.UserQuestionID)"></i>
+                        <i class="fas fa-trash delete-btn" (click)="UserQuestionDelete(item.UserQuestionID)"></i>
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<!-- Popup -->
+
+<div class="modal-backdrop" *ngIf="isPopupOpen">
+
+    <div class="modal-box" *ngIf="question">
+
+        <div class="modal-header">
+
+            <h3>{{popupMode}} Feedback Question</h3>
+
+            <button class="close-btn" (click)="popupClose()">
+                ✕
+            </button>
+
+        </div>
+
+        <div class="modal-body">
+
+            <div class="form-group">
+
+                <label>Question *</label>
+
+                <input type="text" [(ngModel)]="question.SurveyQuestion" placeholder="Enter Question">
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Input Type</label>
+
+                <select [(ngModel)]="question.InputType">
+
+                    <option value="text">Text</option>
+                    <option value="rating">Rating</option>
+                    <option value="radio">Radio</option>
+                    <option value="dropdown">Dropdown</option>
+
+                </select>
+
+            </div>
+
+            <div class="form-group" *ngIf="question.InputType != 'text'">
+
+                <label>Dropdown Values</label>
+
+                <input type="text" [(ngModel)]="question.ListofDropValues" placeholder="Example : Yes,No">
+
+            </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+            <button class="btn-cancel" (click)="popupClose()">
+
+                Cancel
+
+            </button>
+
+            <button class="btn-save" (click)="saveQuestion()">
+
+                {{popupMode=='Add' ? 'Save' : 'Update'}}
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
