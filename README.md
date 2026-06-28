@@ -1,2 +1,0 @@
-# Feedback
-CapsAI feedback Module
