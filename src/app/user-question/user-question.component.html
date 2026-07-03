@@ -94,7 +94,7 @@
 
                 <label>Select Tenant</label>
 
-                <select [(ngModel)]="selectedTenantID">
+                <select [(ngModel)]="question.TenantID">
 
                     <option *ngFor="let tenant of TenantList"
                 [value]="tenant.TenantID">  {{tenant.UserName}}</option>

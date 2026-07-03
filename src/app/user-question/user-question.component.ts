@@ -14,8 +14,7 @@ export class UserQuestionComponent implements OnInit {
 
   apiBaseUrl = environment.apiUrl;
   globalOrg: GlobalSelectedOrg;
-  // tenantID: number = 1;
-  TenantList:any[] = [];
+  TenantList: any[] = [];
 
   question: any;
 
@@ -40,12 +39,12 @@ export class UserQuestionComponent implements OnInit {
     this.tenantDropdown();
   }
 
-  tenantDropdown(){
-    this.api.postUrlData(`TenantDropdown`,null)
-    .subscribe((res:any)=>{
-      this.TenantList = res.TenantList;
-      console.log(this.TenantList);
-    })
+  tenantDropdown() {
+    this.api.postUrlData(`TenantDropdown`, null)
+      .subscribe((res: any) => {
+        this.TenantList = res.TenantList;
+        // console.log(this.TenantList);
+      })
   }
 
   getQuestion() {
@@ -81,15 +80,13 @@ export class UserQuestionComponent implements OnInit {
   addQuestion() {
 
     this.question = {
-      surveyQuestion: '',
-      inputType: '',
-      listofDropValues: '',
-      tenantID: this.selectedTenantID,
-      updatedByUser: 'admin',
+      SurveyQuestion: '',
+      InputType: '',
+      ListofDropValues: '',
+      TenantID: this.selectedTenantID,
+      UpdatedByUser: 'admin',
       DateAdded: new Date(),
       DateModified: new Date()
-
-
     };
 
     this.isPopupOpen = true;
@@ -107,29 +104,28 @@ export class UserQuestionComponent implements OnInit {
     if (this.popupMode === 'Add') {
       this.api.postUrlData(`UserQuestionInsert`, this.question)
         .subscribe((res: any) => {
-          // console.log(res);
+          console.log(res);
           this.popupClose();
-        })
+        }
+        )
 
     } else {
-
       const body = {
         ...this.question,
-        DateModified: new Date(),
-        UpdatedByUser: "Himanshu"
+        TenantID: Number(this.question.TenantID)
       }
+
 
       this.api.postUrlData(`UserQuestionUpdate`, body)
         .subscribe((res: any) => {
-          // console.log(this.question);
+          console.log(this.question);
+          console.log(body);
           this.popupClose();
         }
         );
     }
 
   }
-
-
 
   UserQuestionDelete(userQuestionID: number) {
     this.api.postUrlData(`UserQuestionDelete?userQuestionID=${userQuestionID}`, null)

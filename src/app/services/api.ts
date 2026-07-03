@@ -34,7 +34,7 @@ export class Api {
   }
 
   postUrlData(urlextension: any, body: any): any {
-    // console.log(this.baseURL + urlextension, body);
+    console.log(this.baseURL + urlextension, body);
     return this.httpClient.post(this.baseURL + urlextension, body, {
       headers: new HttpHeaders({ 'Content-Type': 'application/json' })
     });
