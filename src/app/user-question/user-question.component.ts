@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
 import { Api } from '../services/api';
 import { GlobalSelectedOrg, OrganizationService } from '../services/organization.service';
@@ -13,6 +14,7 @@ import { GlobalSelectedOrg, OrganizationService } from '../services/organization
 export class UserQuestionComponent implements OnInit {
 
   apiBaseUrl = environment.apiUrl;
+  nuVedantaURL='https://nu.vedantaerpserver.com/GetAllTenantList'
   globalOrg: GlobalSelectedOrg;
   TenantList: any[] = [];
 
@@ -28,7 +30,8 @@ export class UserQuestionComponent implements OnInit {
 
   constructor(
     private api: Api,
-    private OrgService: OrganizationService
+    private OrgService: OrganizationService,
+    private Http: HttpClient
   ) {
 
     this.OrgService.currentOrg.subscribe(item => this.globalOrg = item);
@@ -40,11 +43,16 @@ export class UserQuestionComponent implements OnInit {
   }
 
   tenantDropdown() {
-    this.api.postUrlData(`TenantDropdown`, null)
-      .subscribe((res: any) => {
-        this.TenantList = res.TenantList;
-        // console.log(this.TenantList);
-      })
+    this.Http.post<any[]>(this.nuVedantaURL,null)
+    .subscribe(
+      (res:any)=>{
+        this.TenantList=res;
+        // console.log(this.TenantList)
+      },
+      (err) => {
+        console.log(err);
+      }
+    )
   }
 
   getQuestion() {
@@ -104,7 +112,7 @@ export class UserQuestionComponent implements OnInit {
     if (this.popupMode === 'Add') {
       this.api.postUrlData(`UserQuestionInsert`, this.question)
         .subscribe((res: any) => {
-          console.log(res);
+          // console.log(res);
           this.popupClose();
         }
         )
@@ -115,11 +123,10 @@ export class UserQuestionComponent implements OnInit {
         TenantID: Number(this.question.TenantID)
       }
 
-
       this.api.postUrlData(`UserQuestionUpdate`, body)
         .subscribe((res: any) => {
-          console.log(this.question);
-          console.log(body);
+          // console.log(this.question);
+          // console.log(body);
           this.popupClose();
         }
         );

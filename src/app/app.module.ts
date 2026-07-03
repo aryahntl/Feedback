@@ -8,11 +8,13 @@ import { environment } from '../environments/environment';
 
 import { AppComponent } from './app.component';
 import { UserQuestionComponent } from './user-question/user-question.component';
+import { FeedbackDashboardComponent } from './feedback-dashboard/feedback-dashboard.component';
 
 @NgModule({
   declarations: [
     AppComponent,
-    UserQuestionComponent
+    UserQuestionComponent,
+    FeedbackDashboardComponent
   ],
   imports: [
     BrowserModule,
