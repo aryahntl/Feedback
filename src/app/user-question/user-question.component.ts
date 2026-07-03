@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { UserQuestionService } from '../service/user-question.service';
 import { environment } from 'src/environments/environment';
+import { Api } from '../services/api';
+import { GlobalSelectedOrg, OrganizationService } from '../services/organization.service';
+
 
 
 @Component({
@@ -11,40 +13,53 @@ import { environment } from 'src/environments/environment';
 export class UserQuestionComponent implements OnInit {
 
   apiBaseUrl = environment.apiUrl;
-
-  tenantID: number = 1;
+  globalOrg: GlobalSelectedOrg;
+  // tenantID: number = 1;
+  TenantList:any[] = [];
 
   question: any;
 
   questionList: any[] = [];
 
-  selectedQuestion: any = {};
+  selectedTenantID: number = 1;
 
   isPopupOpen = false;
 
   popupMode = '';
 
   constructor(
-    private userQuestionService: UserQuestionService
-  ) { }
+    private api: Api,
+    private OrgService: OrganizationService
+  ) {
+
+    this.OrgService.currentOrg.subscribe(item => this.globalOrg = item);
+  }
 
   ngOnInit() {
     this.getQuestion();
+    this.tenantDropdown();
+  }
+
+  tenantDropdown(){
+    this.api.postUrlData(`TenantDropdown`,null)
+    .subscribe((res:any)=>{
+      this.TenantList = res.TenantList;
+      console.log(this.TenantList);
+    })
   }
 
   getQuestion() {
-    this.userQuestionService.UserQuestionSelectAll(this.tenantID)
-      .subscribe((res: any) => {
-        this.questionList = res.UserQuestionList;
-        // console.log(this.questionList);
-      });
+    this.api.postUrlData(`UserQuestionSelectAll?tenantID=${this.selectedTenantID}`, null).subscribe((data: any) => {
+      this.questionList = data.UserQuestionList;
+    })
   }
 
   editQuestion(UserQuestionID: number) {
     this.isPopupOpen = true;
     this.popupMode = 'Edit';
 
-    this.userQuestionService.UserQuestionSelect(UserQuestionID, this.tenantID)
+
+    this.api.postUrlData(`UserQuestionSelect?UserQuestionID=${UserQuestionID}`, null)
       .subscribe((res: any) => {
         this.question = res.UserQuestionList[0];
         // console.log(this.question);
@@ -69,7 +84,7 @@ export class UserQuestionComponent implements OnInit {
       surveyQuestion: '',
       inputType: '',
       listofDropValues: '',
-      tenantID: this.tenantID,
+      tenantID: this.selectedTenantID,
       updatedByUser: 'admin',
       DateAdded: new Date(),
       DateModified: new Date()
@@ -90,7 +105,7 @@ export class UserQuestionComponent implements OnInit {
   saveQuestion() {
 
     if (this.popupMode === 'Add') {
-      this.userQuestionService.UserQuestionInsert(this.question)
+      this.api.postUrlData(`UserQuestionInsert`, this.question)
         .subscribe((res: any) => {
           // console.log(res);
           this.popupClose();
@@ -98,13 +113,13 @@ export class UserQuestionComponent implements OnInit {
 
     } else {
 
-      const body={
+      const body = {
         ...this.question,
-        DateModified:new Date(),
+        DateModified: new Date(),
         UpdatedByUser: "Himanshu"
       }
 
-      this.userQuestionService.UserQuestionUpdate(body)
+      this.api.postUrlData(`UserQuestionUpdate`, body)
         .subscribe((res: any) => {
           // console.log(this.question);
           this.popupClose();
@@ -117,10 +132,10 @@ export class UserQuestionComponent implements OnInit {
 
 
   UserQuestionDelete(userQuestionID: number) {
-    this.userQuestionService.UserQuestionDelete(userQuestionID, this.tenantID)
+    this.api.postUrlData(`UserQuestionDelete?userQuestionID=${userQuestionID}`, null)
       .subscribe((res: any) => {
         this.question = res.UserQuestionList;
-        console.log('deleted:', res);
+        // console.log('deleted:', res);
         this.getQuestion();
       })
   }

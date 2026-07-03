@@ -88,6 +88,22 @@
 
         <div class="modal-body">
 
+
+
+            <div class="form-group">
+
+                <label>Select Tenant</label>
+
+                <select [(ngModel)]="selectedTenantID">
+
+                    <option *ngFor="let tenant of TenantList"
+                [value]="tenant.TenantID">  {{tenant.UserName}}</option>
+
+
+                </select>
+
+            </div>
+
             <div class="form-group">
 
                 <label>Question *</label>

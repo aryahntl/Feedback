@@ -5,6 +5,7 @@ import { UserQuestionComponent } from './user-question/user-question.component';
 
 const routes: Routes = [
 
+  { path: '', redirectTo: 'userquestion', pathMatch: 'full' },
   { path: 'userquestion', component: UserQuestionComponent}
 
 ]
