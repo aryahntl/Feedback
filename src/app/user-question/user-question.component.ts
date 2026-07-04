@@ -14,7 +14,7 @@ import { GlobalSelectedOrg, OrganizationService } from '../services/organization
 export class UserQuestionComponent implements OnInit {
 
   apiBaseUrl = environment.apiUrl;
-  nuVedantaURL='https://nu.vedantaerpserver.com/GetAllTenantList'
+  nuVedantaURL = 'https://nu.vedantaerpserver.com';
   globalOrg: GlobalSelectedOrg;
   TenantList: any[] = [];
 
@@ -22,7 +22,9 @@ export class UserQuestionComponent implements OnInit {
 
   questionList: any[] = [];
 
-  selectedTenantID: number = 1;
+  selectedTenantID: number = 0;
+
+  allQuestionList: any[] = [];
 
   isPopupOpen = false;
 
@@ -38,27 +40,57 @@ export class UserQuestionComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.getQuestion();
+    // this.getQuestion();
     this.tenantDropdown();
   }
 
   tenantDropdown() {
-    this.Http.post<any[]>(this.nuVedantaURL,null)
-    .subscribe(
-      (res:any)=>{
-        this.TenantList=res;
-        // console.log(this.TenantList)
-      },
-      (err) => {
-        console.log(err);
-      }
-    )
+    this.Http.post<any[]>(`${this.nuVedantaURL}/GetAllTenantList`, null)
+      .subscribe(
+        (res: any) => {
+          this.TenantList = res;
+          this.getQuestion();
+          // console.log(this.TenantList)
+        },
+        (err) => {
+          console.log(err);
+        }
+      )
   }
 
+  // tenantDropdown() {
+  //   this.api.postUrlData(`TenantDropdown`, null)
+  //     .subscribe((res: any) => {
+  //       this.TenantList = res.TenantList;
+  //       this.getQuestion();
+  //       // console.log(this.TenantList);
+  //     })
+  // }
+
+
+  getTenantName(tenantID: number): string {
+
+    const tenant = this.TenantList.find(
+      x => x.TenantID == tenantID
+    );
+
+    return tenant ? tenant.UserName : '-';
+
+  }
+
+
+
   getQuestion() {
-    this.api.postUrlData(`UserQuestionSelectAll?tenantID=${this.selectedTenantID}`, null).subscribe((data: any) => {
+
+    this.api.postUrlData(
+      `UserQuestionSelectAll?tenantID=${this.selectedTenantID}`,
+      null
+    ).subscribe((data: any) => {
+
       this.questionList = data.UserQuestionList;
-    })
+
+    });
+
   }
 
   editQuestion(UserQuestionID: number) {
@@ -71,6 +103,12 @@ export class UserQuestionComponent implements OnInit {
         this.question = res.UserQuestionList[0];
         // console.log(this.question);
       });
+
+  }
+
+  filterByTenant() {
+
+    this.getQuestion();
 
   }
 

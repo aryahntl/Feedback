@@ -20,6 +20,29 @@
 
     </div>
 
+    <div class="filter-section">
+
+        <div class="filter-item">
+
+            <label for="tenantFilter">
+                <i class="fas fa-school"></i>
+                Tenant
+            </label>
+
+            <select id="tenantFilter" [(ngModel)]="selectedTenantID" (change)="filterByTenant()">
+
+                <option *ngFor="let tenant of TenantList" [ngValue]="tenant.TenantID">
+
+                    {{tenant.UserName}}
+
+                </option>
+
+            </select>
+
+        </div>
+
+    </div>
+
     <div class="table-card">
 
         <table>
@@ -30,7 +53,9 @@
                     <th>Question</th>
                     <th>Type</th>
                     <th>Values</th>
+                    <th>Tenant Name</th>
                     <th>Updated By</th>
+
                     <th>Action</th>
                 </tr>
             </thead>
@@ -52,6 +77,8 @@
                     </td>
 
                     <td align="center">{{item.ListofDropValues || '-'}}</td>
+
+                    <td align="center"> {{ getTenantName(item.TenantID) }}</td>
 
                     <td align="center">{{item.UpdatedByUser}}</td>
 
@@ -96,8 +123,7 @@
 
                 <select [(ngModel)]="question.TenantID">
 
-                    <option *ngFor="let tenant of TenantList"
-                [value]="tenant.TenantID">  {{tenant.UserName}}</option>
+                    <option *ngFor="let tenant of TenantList" [value]="tenant.TenantID"> {{tenant.UserName}}</option>
 
 
                 </select>
