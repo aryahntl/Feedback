@@ -1,5 +1,5 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://nu.vedantaerpserver.com'
+  apiUrl: 'https://nu.vedantaerpserver.com/'
 
 };

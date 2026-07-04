@@ -9,12 +9,14 @@ import { environment } from '../environments/environment';
 import { AppComponent } from './app.component';
 import { UserQuestionComponent } from './user-question/user-question.component';
 import { FeedbackDashboardComponent } from './feedback-dashboard/feedback-dashboard.component';
+import { BreadcrumbComponent } from './breadcrum/breadcrum.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     UserQuestionComponent,
-    FeedbackDashboardComponent
+    FeedbackDashboardComponent,
+    BreadcrumbComponent
   ],
   imports: [
     BrowserModule,
