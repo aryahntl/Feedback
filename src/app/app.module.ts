@@ -10,13 +10,15 @@ import { AppComponent } from './app.component';
 import { UserQuestionComponent } from './user-question/user-question.component';
 import { FeedbackDashboardComponent } from './feedback-dashboard/feedback-dashboard.component';
 import { BreadcrumbComponent } from './breadcrum/breadcrum.component';
+import { UserFeedbackComponent } from './user-feedback/user-feedback.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     UserQuestionComponent,
     FeedbackDashboardComponent,
-    BreadcrumbComponent
+    BreadcrumbComponent,
+    UserFeedbackComponent
   ],
   imports: [
     BrowserModule,
