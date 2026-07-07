@@ -83,7 +83,8 @@ export class UserQuestionComponent implements OnInit {
   getQuestion() {
 
     this.api.postUrlData(
-      `UserQuestionSelectAll?tenantID=${this.selectedTenantID}`,
+      `UserQuestionSelectAll`,
+      //  `UserQuestionSelectAll?tenantID=${this.selectedTenantID}`,
       null
     ).subscribe((data: any) => {
 
