@@ -150,7 +150,7 @@ export class UserQuestionComponent implements OnInit {
     if (this.popupMode === 'Add') {
       this.api.postUrlData(`UserQuestionInsert`, this.question)
         .subscribe((res: any) => {
-          // console.log(res);
+          console.log(res);
           this.popupClose();
         }
         )
