@@ -21,9 +21,9 @@ export class UserQuestionComponent implements OnInit {
 
   questionList: any[] = [];
 
-  selectedOrganizationID: number = 1;
-  selectedBrandID: number = 1;
-  selectedProductServiceID: number = 1;
+  selectedOrganizationID: number = 4022;
+  selectedBrandID: number = 1008;
+  selectedProductServiceID: number = 1004;
 
   OrderByColumns: string = 'DateModified';
 
@@ -64,11 +64,13 @@ export class UserQuestionComponent implements OnInit {
     ).subscribe(
       (res: any) => {
         this.brandList = res.BrandList;
+        this.ProductDropdown();
       },
       err => {
         console.error(err);
       }
     );
+
 
   }
 
@@ -151,8 +153,8 @@ export class UserQuestionComponent implements OnInit {
 
   filterByOrganization() {
 
-    this.selectedBrandID = 1;
-    this.selectedProductServiceID = 1;
+    this.selectedBrandID = 1008;
+    this.selectedProductServiceID = 1004;
 
     this.productServiceList = [];
 
@@ -209,13 +211,10 @@ export class UserQuestionComponent implements OnInit {
       SurveyQuestion: '',
       InputType: '',
       ListofDropValues: '',
-      UpdatedByUser: 'admin',
+      UpdatedByUser: 'Connect Icon',
       DateAdded: new Date(),
       DateModified: new Date()
     };
-
-    // this.BrandDropdown(this.question.OrganizationID);
-    // this.ProductDropdown(this.question.BrandID);
 
     this.isPopupOpen = true;
     this.popupMode = 'Add';
