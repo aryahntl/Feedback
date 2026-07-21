@@ -1,8 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { environment } from 'src/environments/environment';
 import { Api } from '../services/api';
 import { GlobalSelectedOrg, OrganizationService } from '../services/organization.service';
+
 
 
 
@@ -13,16 +12,20 @@ import { GlobalSelectedOrg, OrganizationService } from '../services/organization
 })
 export class UserQuestionComponent implements OnInit {
 
-  apiBaseUrl = environment.apiUrl;
-  nuVedantaURL = 'https://nu.vedantaerpserver.com';
   globalOrg: GlobalSelectedOrg;
-  TenantList: any[] = [];
+  OrgnizationList: any[] = [];
+  brandList: any[] = [];
+  productServiceList: any[] = [];
 
   question: any;
 
   questionList: any[] = [];
 
-  selectedTenantID: number = 0;
+  selectedOrganizationID: number = 1;
+  selectedBrandID: number = 1;
+  selectedProductServiceID: number = 1;
+
+  OrderByColumns: string = 'DateModified';
 
   allQuestionList: any[] = [];
 
@@ -32,50 +35,60 @@ export class UserQuestionComponent implements OnInit {
 
   constructor(
     private api: Api,
-    private OrgService: OrganizationService,
-    private Http: HttpClient
+    private OrgService: OrganizationService
   ) {
 
     this.OrgService.currentOrg.subscribe(item => this.globalOrg = item);
   }
 
   ngOnInit() {
-    // this.getQuestion();
-    this.tenantDropdown();
+    this.isPopupOpen = false;
+    this.OrgnizationDropdown();
   }
 
-  tenantDropdown() {
-    this.Http.post<any[]>(`${this.nuVedantaURL}/GetAllTenantList`, null)
-      .subscribe(
-        (res: any) => {
-          this.TenantList = res;
-          this.getQuestion();
-          // console.log(this.TenantList)
-        },
-        (err) => {
-          console.log(err);
-        }
-      )
+  OrgnizationDropdown() {
+    this.api.postUrlData(`OrganizationSelectAll`, null)
+      .subscribe((res: any) => {
+        this.OrgnizationList = res.OrganizationList;
+        // this.getQuestion();
+        // console.log(this.OrgnizationList);
+      })
+    this.BrandDropdown(this.selectedOrganizationID);
   }
 
-  // tenantDropdown() {
-  //   this.api.postUrlData(`TenantDropdown`, null)
-  //     .subscribe((res: any) => {
-  //       this.TenantList = res.TenantList;
-  //       this.getQuestion();
-  //       // console.log(this.TenantList);
-  //     })
-  // }
+  BrandDropdown(orgID: number, callback?: Function) {
 
-
-  getTenantName(tenantID: number): string {
-
-    const tenant = this.TenantList.find(
-      x => x.TenantID == tenantID
+    this.api.postUrlData(
+      `BrandSelectAllByQuery?Query=OrganizationID=${orgID}&OrderByColumns=Name`,
+      null
+    ).subscribe(
+      (res: any) => {
+        this.brandList = res.BrandList;
+      },
+      err => {
+        console.error(err);
+      }
     );
 
-    return tenant ? tenant.UserName : '-';
+  }
 
+
+  getOrganizationName(organizationID: number): string {
+
+    const org = this.OrgnizationList.find(
+      x => x.OrganizationID == organizationID
+    );
+
+    return org ? org.Name : '-';
+  }
+
+  getProductName(productServiceID: number): string {
+
+    const product = this.productServiceList.find(
+      x => x.ProductServiceID == productServiceID
+    );
+
+    return product ? product.ProductServiceName : '-';
   }
 
 
@@ -83,33 +96,96 @@ export class UserQuestionComponent implements OnInit {
   getQuestion() {
 
     this.api.postUrlData(
-      `UserQuestionSelectAll`,
-      //  `UserQuestionSelectAll?tenantID=${this.selectedTenantID}`,
-      null
+      // `UserQuestionSelectAll`, null
+      `UserFeedbackQuestionSelectAllByQuery?Query=ProductServiceID=${this.selectedProductServiceID}&OrderByColumns=${this.OrderByColumns}`, null
     ).subscribe((data: any) => {
 
       this.questionList = data.UserQuestionList;
+      //console.log(this.questionList);
 
     });
 
   }
 
-  editQuestion(UserQuestionID: number) {
+  editQuestion(UserFeedbackQuestionID: number) {
+
     this.isPopupOpen = true;
     this.popupMode = 'Edit';
 
+    this.api.postUrlData(
+      `UserFeedbackQuestionSelect?UserFeedbackQuestionID=${UserFeedbackQuestionID}`,
+      null
+    ).subscribe((res: any) => {
 
-    this.api.postUrlData(`UserQuestionSelect?UserQuestionID=${UserQuestionID}`, null)
-      .subscribe((res: any) => {
-        this.question = res.UserQuestionList[0];
-        // console.log(this.question);
+      this.question = res.UserQuestionList[0];
+
+      this.api.postUrlData(
+        `ProductServiceSelectAllByQuery?Query=ProductServiceID=${this.question.ProductServiceID}&OrderByColumns=ProductServiceName`,
+        null
+      ).subscribe((productRes: any) => {
+
+        const product = productRes.ProductServiceList.find(
+          x => x.ProductServiceID == this.question.ProductServiceID
+        );
+
+        if (!product) {
+          return;
+        }
+
+        // Don't overwrite OrganizationID
+        this.question.BrandID = product.BrandID;
+
+        this.BrandDropdown(this.question.OrganizationID, () => {
+
+          this.question.BrandID = product.BrandID;
+
+          this.ProductDropdown(product.BrandID);
+
+        });
+
       });
+
+    });
 
   }
 
-  filterByTenant() {
+  filterByOrganization() {
 
-    this.getQuestion();
+    this.selectedBrandID = 1;
+    this.selectedProductServiceID = 1;
+
+    this.productServiceList = [];
+
+    this.BrandDropdown(this.selectedOrganizationID);
+
+    // this.getQuestion();
+  }
+
+  filterByBrand() {
+
+    this.ProductDropdown();
+
+  }
+
+  filterByProduct() {
+
+    // this.getQuestion();
+
+  }
+
+
+  ProductDropdown(brandID?: number) {
+
+    const id = brandID || this.selectedBrandID;
+
+    this.api.postUrlData(
+      `ProductServiceSelectAllByQuery?Query=BrandID=${id}&OrderByColumns=ProductServiceName`,
+      null
+    ).subscribe((res: any) => {
+
+      this.productServiceList = res.ProductServiceList;
+
+    });
 
   }
 
@@ -127,29 +203,28 @@ export class UserQuestionComponent implements OnInit {
   addQuestion() {
 
     this.question = {
+      OrganizationID: this.selectedOrganizationID,
+      BrandID: this.selectedBrandID,
+      ProductServiceID: this.selectedProductServiceID,
       SurveyQuestion: '',
       InputType: '',
       ListofDropValues: '',
-      TenantID: this.selectedTenantID,
       UpdatedByUser: 'admin',
       DateAdded: new Date(),
       DateModified: new Date()
     };
 
+    // this.BrandDropdown(this.question.OrganizationID);
+    // this.ProductDropdown(this.question.BrandID);
+
     this.isPopupOpen = true;
-
     this.popupMode = 'Add';
-
-
-
-
-    // console.log('added');
   }
 
   saveQuestion() {
 
     if (this.popupMode === 'Add') {
-      this.api.postUrlData(`UserQuestionInsert`, this.question)
+      this.api.postUrlData(`UserFeedbackQuestionInsert`, this.question)
         .subscribe((res: any) => {
           console.log(res);
           this.popupClose();
@@ -159,10 +234,10 @@ export class UserQuestionComponent implements OnInit {
     } else {
       const body = {
         ...this.question,
-        TenantID: Number(this.question.TenantID)
+        OrganizationID: Number(this.question.OrganizationID)
       }
 
-      this.api.postUrlData(`UserQuestionUpdate`, body)
+      this.api.postUrlData(`UserFeedbackQuestionUpdate`, body)
         .subscribe((res: any) => {
           // console.log(this.question);
           // console.log(body);
@@ -173,8 +248,8 @@ export class UserQuestionComponent implements OnInit {
 
   }
 
-  UserQuestionDelete(userQuestionID: number) {
-    this.api.postUrlData(`UserQuestionDelete?userQuestionID=${userQuestionID}`, null)
+  UserQuestionDelete(UserFeedbackQuestionID: number) {
+    this.api.postUrlData(`UserFeedbackQuestionDelete?UserFeedbackQuestionID=${UserFeedbackQuestionID}`, null)
       .subscribe((res: any) => {
         this.question = res.UserQuestionList;
         // console.log('deleted:', res);

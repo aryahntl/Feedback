@@ -26,18 +26,47 @@
 
             <label for="tenantFilter">
                 <i class="fas fa-school"></i>
-                Tenant
+                Orgnization
             </label>
+            <select [(ngModel)]="selectedOrganizationID" (change)="filterByOrganization()">
 
-            <select id="tenantFilter" [(ngModel)]="selectedTenantID" (change)="filterByTenant()">
+                <option *ngFor="let org of OrgnizationList" [value]="org.OrganizationID">
 
-                <option *ngFor="let tenant of TenantList" [ngValue]="tenant.TenantID">
-
-                    {{tenant.UserName}}
+                    {{org.Name}}
 
                 </option>
 
             </select>
+            <label class="tenantFilter">
+                Brand
+            </label>
+            <select [(ngModel)]="selectedBrandID" (change)="filterByBrand()">
+
+                <option *ngFor="let brand of brandList" [value]="brand.BrandID">
+
+                    {{brand.Name}}
+
+                </option>
+
+            </select>
+
+            <label class="tenantFilter">
+                Product
+            </label>
+
+            <select [(ngModel)]="selectedProductServiceID" (change)="filterByProduct()">
+
+                <option *ngFor="let product of productServiceList" [value]="product.ProductServiceID">
+
+                    {{product.ProductServiceName}}
+
+                </option>
+
+            </select>
+
+            <button class="search-btn" (click)="getQuestion()">
+                <i class="fas fa-search"></i>
+            </button>
 
         </div>
 
@@ -53,7 +82,8 @@
                     <th>Question</th>
                     <th>Type</th>
                     <th>Values</th>
-                    <th>Tenant Name</th>
+                    <th>Organization</th>
+                    <th>Product</th>
                     <th>Updated By</th>
 
                     <th>Action</th>
@@ -78,13 +108,17 @@
 
                     <td align="center">{{item.ListofDropValues || '-'}}</td>
 
-                    <td align="center"> {{ getTenantName(item.TenantID) }}</td>
+                    <td align="center"> {{ getOrganizationName(item.OrganizationID) }}</td>
+                    <td align="center"> {{ getProductName(item.ProductServiceID) }}</td>
+
+
 
                     <td align="center">{{item.UpdatedByUser}}</td>
 
                     <td align="center">
-                        <i class="fas fa-edit edit-btn" (click)="editQuestion(item.UserQuestionID)"></i>
-                        <i class="fas fa-trash delete-btn" (click)="UserQuestionDelete(item.UserQuestionID)"></i>
+                        <i class="fas fa-edit edit-btn" (click)="editQuestion(item.UserFeedbackQuestionID)"></i>
+                        <i class="fas fa-trash delete-btn"
+                            (click)="UserQuestionDelete(item.UserFeedbackQuestionID)"></i>
                     </td>
 
                 </tr>
@@ -119,12 +153,39 @@
 
             <div class="form-group">
 
-                <label>Select Tenant</label>
+                <label>Orgnization</label>
 
-                <select [(ngModel)]="question.TenantID">
+                <select [(ngModel)]="question.OrganizationID" (change)="BrandDropdown(question.OrganizationID)">
 
-                    <option *ngFor="let tenant of TenantList" [value]="tenant.TenantID"> {{tenant.UserName}}</option>
+                    <option *ngFor="let org of OrgnizationList" [value]="org.OrganizationID">
 
+                        {{org.Name}}
+
+                    </option>
+
+                </select>
+
+                <label>Brand</label>
+
+                <select [(ngModel)]="question.BrandID" (change)="ProductDropdown(question.BrandID)">
+
+                    <option *ngFor="let brand of brandList" [value]="brand.BrandID">
+
+                        {{brand.Name}}
+
+                    </option>
+
+                </select>
+
+                <label>Product</label>
+
+                <select [(ngModel)]="question.ProductServiceID">
+
+                    <option *ngFor="let product of productServiceList" [value]="product.ProductServiceID">
+
+                        {{product.ProductServiceName}}
+
+                    </option>
 
                 </select>
 

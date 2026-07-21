@@ -166,7 +166,7 @@ body {
 
 .filter-item select{
 
-    width:340px;
+    width:auto;
 
     height:46px;
 
@@ -222,6 +222,22 @@ body {
 
     box-shadow:0 0 0 5px rgba(37,99,235,.12);
 
+}
+
+.search-btn {
+    height: 40px;
+    padding: 0 18px;
+    margin-left: 10px;
+    border: none;
+    border-radius: 6px;
+    background: #0d6efd;
+    color: #fff;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.search-btn:hover {
+    background: #0b5ed7;
 }
 
 
@@ -384,7 +400,9 @@ tbody tr:last-child td {
 
 .modal-box {
 
-    width: 620px;
+    width: 760px;
+
+    max-width: 95%;
 
     border-radius: 20px;
 
@@ -402,7 +420,7 @@ tbody tr:last-child td {
 
         opacity: 0;
 
-        transform: translateY(-25px) scale(.95);
+        transform: translateY(-20px) scale(.96);
 
     }
 
@@ -487,6 +505,8 @@ tbody tr:last-child td {
 
     margin-bottom: 8px;
 
+    font-size:14px;
+
     font-weight: 600;
 
     color: #444;
@@ -497,20 +517,22 @@ tbody tr:last-child td {
 .form-group input,
 .form-group select {
 
-    height: 52px;
-    width: 95%;
+    height: 48px;
+    width: 100%;
 
     border: 1px solid #dce5f2;
 
     border-radius: 12px;
 
-    padding: 0 16px;
+    padding: 0 15px;
 
     font-size: 15px;
 
     background: #fafcff;
 
-    transition: .3s;
+    transition: .25s;
+
+    box-sizing:border-box;
 
 }
 
@@ -559,6 +581,8 @@ tbody tr:last-child td {
     border-radius: 10px;
 
     cursor: pointer;
+
+     transition:.3s;
 
 }
 
