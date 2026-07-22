@@ -1,0 +1,149 @@
+  <div class="row">
+    <div class="col-md-12">
+      <app-breadcrum></app-breadcrum>
+    </div>
+  </div>
+
+
+
+<div class="m-auto  ">
+  <div class="mt-3 form-header-style" *ngIf="!isSubmitted && !isError">
+    <div class="">
+      <div class="row ">
+        <div class="col-12  text-md-start">
+          <span class="text-display" >
+            Submit Response for &nbsp;
+            <strong>{{EmployeeName}}</strong>&nbsp;
+            regarding &nbsp;
+            <strong >{{responsedata.eventDetails}}</strong>  &nbsp; on &nbsp; <strong> {{responsedata.eventDate}}</strong>
+          </span>
+          
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="feedback-form">
+    <div *ngIf="isError">
+      <p class="text-danger text-center">Url is Invalid please check it once</p>
+    </div>
+    
+    <div class="success-checkmark m-auto" *ngIf="isSubmitted && !isError">
+      <div class="check-icon">
+        <span class="icon-line line-tip"></span>
+        <span class="icon-line line-long"></span>
+        <div class="icon-circle"></div>
+        <div class="icon-fix"></div>
+
+      </div>
+      <h5 class="text-success text-center mt-3">Thanks for Submitting Feedback</h5>
+    </div>
+    <form *ngIf="!isSubmitted && !isError" #feedbackResponseForm="ngForm" (ngSubmit)="saveResponse(feedbackResponseForm.value)">
+      <div class="form-group">
+        <!--<label for="Rating">Rating </label>-->
+        <app-star-rating name="Rating"
+                         [(ngModel)]="responsedata.Rating"
+                         [isFixed]="false"
+                         [fontSize]="34"
+                         #Rating="ngModel"
+                         required
+                         >
+
+
+        </app-star-rating>
+        <div *ngIf="Rating.invalid && Rating.touched" class="error text-danger">
+          Rating is required.
+        </div>
+
+      </div>
+
+      <div class="form-group">
+        <!--<label for="Name"><span class="text-danger">*</span></label>-->
+        <input type="text"
+               class="form-control"
+               id="Name"
+               [(ngModel)]="responsedata.Name"
+               name="Name"
+               placeholder="FullName"
+               #Name="ngModel"
+               minlength="3"
+               required />
+        <div *ngIf="Name.invalid && Name.touched" class="text-danger">
+          <small *ngIf="Name.errors?.required"> Name is required.</small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <!--<label for="Email">Email </label>-->
+        <input type="text"
+               class="form-control"
+               id="Email"
+               [(ngModel)]="responsedata.Email"
+               name="Email"
+               #Email="ngModel"
+               placeholder="Email" />
+
+      </div>
+
+      <div class="form-group">
+        <!--<label for="Phone">Phone</label>-->
+        <input type="text"
+               class="form-control"
+               id="Phone"
+               [(ngModel)]="responsedata.Phone"
+               name="Phone"
+               #Phone="ngModel"
+               placeholder="Phone"
+               minlength="10"
+               maxlength="10"
+               pattern="[0-9]*" />
+        <div *ngIf="Phone.invalid && Phone.touched" class="text-danger">
+          <small *ngIf="Phone.errors?.minlength">Phone must be 10 characters.</small>
+          <small *ngIf="Phone.errors?.maxlength">Phone must be 10 characters.</small>
+          <small *ngIf="Phone.errors?.pattern">Phone must contain only numbers.</small>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <!--<label for="Organisation">Organisation</label>-->
+        <input type="text"
+               class="form-control"
+               id="Organisation"
+               [(ngModel)]="responsedata.Organization"
+               name="Organization"
+               placeholder=" Organisation name"
+               #Organization="ngModel"
+               minlength="3" />
+
+      </div>
+
+
+
+      <div class="form-group">
+        <!--<label for="UserComment">Comment </label>-->
+        <textarea class="form-control"
+                  id="UserComment"
+                  name="UserComment"
+                  [(ngModel)]="responsedata.UserComment"
+                  #UserComment="ngModel"
+                  rows="7"
+                  placeholder="Write comment here..."
+                  >
+         </textarea>
+
+      </div>
+
+
+
+
+
+      <div class="form-group justify-content-center ">
+        <!--<button type="button" (click)="resetFormData()" class="btn btn-danger">Cancel</button>-->
+        <button type="submit" class="btn btn-primary" [disabled]="feedbackResponseForm.invalid">Submit</button>
+      </div>
+    </form>
+
+    </div>
+  
+</div>

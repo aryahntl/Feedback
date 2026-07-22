@@ -1,0 +1,397 @@
+<div class="row">
+  <div class="col-md-12">
+    <!--<app-breadcrum></app-breadcrum>-->
+    <app-breadcrum [showPosPage]="showPosPage"
+                   [invitation]="invitation"
+                   [showRating]="showRating"
+                   (toggleFeedbackDashbord)="updateShowPosPage($event)"
+                  >
+    </app-breadcrum>
+  </div>
+</div>
+
+<div *ngIf="!showPosPage" class="blur-menu-container">
+  <div class="blurred-menu-background" style="background-image: url('../../assets/feedback.jpg')"></div>
+  <div class="content-menu-container">
+    <button class="action-menu-button" (click)="openFeedbackInvitation()">Feedback Invitation</button>
+    <button class="action-menu-button" (click)="openSummaryReport()">Feedback Summary Report</button>
+    <button class="action-menu-button" (click)="openRecognition()">Recognition</button>
+    <button class="action-menu-button" (click)="openRecognitionReport()">Recognition Report</button>
+    <button class="action-menu-button" (click)="openUserQuestionForm()">User Question Form</button>
+  </div>
+</div>
+
+<app-modals [modalTitle]="!isSubmitted ? isUpdate ? 'Edit Feedback invitation  Form' : 'Add Feedback invitation Form': '' "
+            (closeModal)="closeModal()">
+
+  <div *ngIf=" isSubmitted">
+
+    <h5 class="text-success"> FeedBack Record Saved </h5>
+  </div>
+
+
+
+  <form #feedbackForm="ngForm" *ngIf="!isSubmitted" (ngSubmit)="isUpdate ? EditFeedBack() : FeedbacSubmit()">
+    <div class="form-row">
+      <div class="col-md-6 form-group">
+        <div class="col-md-6 organisation-dropdown form-group">
+          <label style="font-weight:500" for="EmployeeID">Employee Name </label>
+          <select disabled={{!isAdminUser}} class="card-dropdown org-dropdown" #dropdownlist name="EmployeeID" [(ngModel)]="feedbackData.EmployeeID" (change)="EmployeeDropDOwn()">
+            <option *ngFor="let item of EmployeeList; let i = index" [value]="item.EmployeeID">{{item.FullName}}</option>
+          </select>
+        </div>
+      </div>
+
+
+      <div class="col-md-6 form-group">
+        <label style="font-weight:500" for="Signature">Signature </label>
+        <input type="text"
+               class="form-control"
+               id="Signature"
+               [(ngModel)]="feedbackData.Signature"
+               name="Signature"
+               #Signature="ngModel"
+               placeholder="Enter your signature" />
+        
+      </div>
+    </div>
+
+    <div class="form-row">
+
+      <div class="col-md-6  form-group">
+        <label style="font-weight:500" for="eventDetails">Event Details </label>
+        <textarea class="form-control"
+                  id="eventDetails"
+                  name="eventDetails"
+                  [(ngModel)]="feedbackData.eventDetails"
+                  #eventDetails="ngModel"
+                  rows="4"
+                  placeholder="Provide event details"></textarea>
+        <!--<div *ngIf="eventDetails.invalid && eventDetails.touched" class="text-danger">
+          <small *ngIf="eventDetails.errors?.required">Event Details are required.</small>
+          <small *ngIf="eventDetails.errors?.minlength">Event Details must be at least 10 characters.</small>
+        </div>-->
+      </div>
+
+
+      <div class="col-md-6 form-group">
+        <label style="font-weight:500" for="RelatedTo">Related to Ticket </label>
+        <textarea class="form-control"
+                  id="RelatedTo"
+                  name="RelatedTo"
+                  [(ngModel)]="feedbackData.RelatedTo"
+                  #RelatedTo="ngModel"
+                  rows="4"
+                  placeholder="Describe the related ticket"></textarea>
+
+      </div>
+    </div>
+
+    <div class="form-row">
+
+      <div class="col-md-6 form-group">
+        <label style="font-weight:500" for="eventDate">Event Date</label>
+        <input type="date"
+               class="form-control"
+               id="eventDate"
+               name="eventDate"
+               [(ngModel)]="feedbackData.eventDate"
+               #eventDate="ngModel" />
+
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-6">
+        <button type="reset" class="btn button-size  btn-danger" (click)="resetFeedbackForm(); closeModal();">Cancel</button>
+      </div>
+      <div class="col-6">
+        <button type="submit" class="btn button-size btn-primary" [disabled]="feedbackForm.invalid">Submit</button>
+      </div>
+    </div>
+  </form>
+
+
+  <div *ngIf="isError">
+
+    <h5 class="text-danger text-center mt-4"> Error Occured during giving feedback </h5>
+  </div>
+</app-modals>
+
+<!--<div class="row feedback">-->
+
+<div *ngIf="showRating">
+  <div class="row" style="padding-left:22px; padding-right:22px;">
+
+    <div class="col-md-12 bg-white header p-3">
+      <div class="d-flex   justify-content-between  col-12">
+
+
+        <!--<div id="homeIcon" class="ml-5 d-flex justify-content-center btn align-items-center" (click)="gotoDashboard()">
+          <p class=" text-center  p-2 rounded" style="font-family:bold"><i class="fa fa-circle-left"  title="Click to go Feedback Dashboard"></i></p>
+
+        </div>-->
+       <div class="mx-auto align-content-center report-heading">
+  <h5 class="mb-0"> 
+    <i class="fas fa-comments"></i> Feedback Summary Report
+  </h5>
+</div>
+
+        
+      </div>
+
+      <div class="col-12" style="border: 1px solid black; margin-top: 37px; padding-top: 10px;">
+        <div class="d-flex align-items-center gap-3" style="margin-left: 11px; flex-wrap: wrap;">
+
+          <div class="d-flex align-items-center">
+            <label for="fromDate" class="mr-2" style="font-weight: 500; white-space: nowrap;">From Date</label>
+            <input type="date" id="fromDate" name="fromDate" class="form-control"
+                   [(ngModel)]="filterReport.fromDate" (change)="onDateChange()" />
+          </div>
+
+          <div class="d-flex align-items-center ml-3">
+            <label for="toDate" class="mr-2" style="font-weight: 500; white-space: nowrap;">To Date</label>
+            <input type="date" id="toDate" name="toDate" class="form-control"
+                   [(ngModel)]="filterReport.toDate" (change)="onDateChange()" />
+          </div>
+
+          <div class="d-flex align-items-center ml-3">
+            
+              <select [disabled]="!isAdminUser"
+                      class="card-dropdown org-dropdown"
+                      name="EmployeeID"
+                      [(ngModel)]="filterReport.EmployeeID"
+                      >
+
+                <option selected [ngValue]="null">All Employee</option>
+                <option *ngFor="let item of EmployeeList" [ngValue]="item.EmployeeID">
+                  {{ item.FullName }}
+                </option>
+              </select>
+            
+          </div>
+
+
+          <!-- Error Message -->
+
+
+
+          <button class="btn btn-primary ml-3" [disabled]="disableFetchReport" (click)="toggleReport()">Go</button>
+
+        </div>
+        <div *ngIf="dateError" class="text-danger mt-2 mb-2 mr-2">{{ dateError }}</div>
+        <div style="display: inline-flex; padding: 10px; right: 100px; width: 100%;">
+
+          <smart-grid #grid id="grid" [columns]="columns" [dataSource]="dataSource" style="width: 100%;" [appearance]="appearance" [filtering]="filtering" [sorting]="sorting" (rowClick)="onRowClick($event)"></smart-grid>
+
+        </div>
+        <smart-window #commentWindow [opened]="false" [label]="'Feedback History'" style="width: 80%;">
+          <div class="col-md-12" style="margin-right: 3px; max-height: 300px;  overflow-y: auto;">
+
+
+            <div class="table-responsive">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th>S.No</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Mobile</th>
+                    <th>Comment</th>
+                    <th>Organisation</th>
+                    <th>Rating</th>
+                    <th>Date Added</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let feedback of commentHistory; let i = index">
+                    <td>{{ i + 1 }}</td>
+                    <td>{{ feedback.Name }}</td>
+                    <td>{{ feedback.Email || '' }}</td>
+                    <td>{{ feedback.Phone || '' }}</td>
+                    <td>{{ feedback.comment || '' }}</td>
+                    <td>{{ feedback.organisation || '' }}</td>
+                    <td>{{ feedback.rating || '' }}</td>
+                    <td>{{ feedback.DateAdded |  date: 'dd-MM-yyyy' }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+
+          </div>
+        </smart-window>
+      </div>
+
+    </div>
+  
+  </div>
+
+
+
+</div>
+
+<div *ngIf="invitation" class="col-xl-12 list-feedback " style=" position:relative">
+
+  <div class="p-2 " style="margin-top:3px;">
+    <div class="row feedback">
+      <div class="row col-12 bg-white header p-3">
+        <div class="d-flex align-items-center col-12  mb-sm-2 col-md-8">
+          <!--<div id="homeIcon" class="mt-3 d-flex justify-content-center btn align-items-center" (click)="gotoDashboard()">
+          <p class=" text-center  p-2 rounded" style="font-family:bold"><i class="fa fa-circle-left" title="Click to go Feedback Dashboard"></i></p>
+
+        </div>-->
+          <!--<i class="fa fa-ellipsis-v mt-1"></i>-->
+          <h5 class="ml-3 mb-0">Feedback invitation lists</h5>
+          <!--<div class="ml-5 d-flex justify-content-center btn align-items-center" (click)="toggleReport()">
+          <p class="border p-2 rounded" style="font-family:bold">{{ showRating ? 'Hide Report' : 'Show Report' }} </p>
+
+        </div>-->
+        </div>
+
+        <div class="d-flex col-12  col-md-4 mb-sm-2 justify-content-end align-items-center">
+          <div>
+
+            <select disabled={{!isAdminUser}} class="card-dropdown org-dropdown" #dropdownlist name="EmployeeID"
+                    [(ngModel)]="feedbackData.EmployeeID"
+                    (change)="getFeedbackEmployeeDropDOwn()">
+              <option *ngFor="let item of EmployeeList; let i = index" [value]="item.EmployeeID">{{item.FullName}}({{item.EmployeeCode}})</option>
+            </select>
+          </div>
+
+          <button class="btn btn-outline-secondary btn-sm mx-2" (click)="openModal()">
+            <i class="fa fa-plus"></i>
+          </button>
+
+        </div>
+
+      </div>
+      <div class="col-3 relative">
+        <div class="absolute edit-button-position">
+
+        </div>
+
+        <!--<h2>Feedback Details</h2>-->
+      </div>
+
+
+    </div>
+
+
+    <div class="row  ">
+
+
+
+      <div *ngIf="allFeedBackDetails.length==0" class="text-center text-black ml-3 mt-4 ">No Feedback  Found</div>
+      <div [ngClass]="{'col-xl-3': allFeedBackDetails.length > 1, 'col-12': allFeedBackDetails.length === 1}"
+           class="col-xl-4 col-12 col-md-6 mt-3  mb-2" *ngFor="let feedback of allFeedBackDetails">
+
+        <div class="card card-style square-card shadow-sm">
+          <div class="card-header  d-flex justify-content-between align-items-center">
+            <h5 class="card-title empName">{{  feedback.eventDetails}}</h5>
+            <div class="">
+              <button class=" edit-btn" (click)="editOpen(feedback)">
+                <i class="fa fa-edit"></i>
+              </button>
+              <button class="delete" (click)="DeleteSelectedFeedBackForm(feedback)">
+                <i class="fa fa-trash"></i>
+              </button>
+            </div>
+
+
+          </div>
+          <div class="card-body p-0">
+
+
+            <div class="row">
+              <div class="col-10">
+
+
+                <div [id]="'qr-code-container-' + feedback.FeedbackFormID">
+
+                  <div class="qrContainer">
+                    <ngx-qrcode style="margin: 0px" [elementType]="'url'" [value]="feedback.QRLink" [width]="250"></ngx-qrcode>
+
+                  </div>
+
+                  <p style="margin:0px;color:blue; text-align:center; font-size: 12px;">{{ feedback.textBelowQRCode }}</p>
+
+                </div>
+
+              </div>
+              <div class="col-2">
+                <div class="qrLinkSection">
+                  <button class="btn edit-btn p-0 border " (click)="downloadQRCodeWithText(feedback)">
+                    <i class="fa fa-download"></i>
+                  </button>
+
+                  <button class="btn edit-btn p-0" (click)="copyLink(feedback.QRLink,feedback)">
+                    <i class="fa fa-copy"></i>
+                  </button>
+                  <p *ngIf="feedback.linkCopied" class="text-success">Link Copied</p>
+                </div>
+
+              </div>
+              <div class="col-12 mt-1 mb-1">
+                <div class="row ">
+                  <div class="col-4">
+
+
+                    <p class="card-text text-center">
+                      <ng-container *ngIf="feedback.RelatedTo && feedback.eventDate">
+                        {{ feedback.RelatedTo }} on &nbsp; {{ feedback.eventDate | date: 'dd-MM-yy' }}
+                      </ng-container>
+
+
+                      <ng-container *ngIf="feedback.RelatedTo && !feedback.eventDate">
+                        {{ feedback.RelatedTo }}
+                      </ng-container>
+
+
+                      <ng-container *ngIf="!feedback.RelatedTo && feedback.eventDate && feedback.eventDate  !=null">
+                        Event Date :- {{ feedback.eventDate |date: 'dd-MM-yy'  }}
+                      </ng-container>
+                    </p>
+                    <div><p>{{RecordStatus.Message}}</p></div>
+
+                  </div>
+                  <div class="col-md-4">
+                    <button (click)="openFeedbackQuestionPage(feedback)" class=" btn-secondary ml-4 p-0">
+
+                      Add Questions
+                    </button>
+                  </div>
+                  <div class="col-4">
+                    <button (click)="openFeedbackResponsePage(feedback.FeedbackFormID)" class=" btn-secondary ml-4 p-0">
+
+                      View Response
+                    </button>
+                  </div>
+
+
+                </div>
+              </div>
+            </div>
+
+          </div>
+          <div class="card-footer text-muted">
+            <small>Date Added: {{ feedback.DateAdded | date: 'dd-MM-yy'  }}</small>
+          </div>
+        </div>
+
+      </div>
+
+
+    </div>
+    <smart-window #window [opened]="false" [label]="'User Question'">
+      <app-feedback-question *ngIf="selectedFeedbackFromID" [feedbackFromID]="feedbackFromID">
+      </app-feedback-question>
+    </smart-window>
+
+  </div>
+
+</div>
+
+
+
+
