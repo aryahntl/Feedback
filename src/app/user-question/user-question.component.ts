@@ -47,7 +47,7 @@ export class UserQuestionComponent implements OnInit {
   }
 
   OrgnizationDropdown() {
-    this.api.postUrlData(`OrganizationSelectAll`, null)
+   this.api.postUrlData(`OrganizationSelectAllByUserInfoID?userInfoID=${localStorage.getItem('UserInfoID')}`, null)
       .subscribe((res: any) => {
         this.OrgnizationList = res.OrganizationList;
         // this.getQuestion();
