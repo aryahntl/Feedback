@@ -1,0 +1,119 @@
+<div class="fq-wrapper">
+
+  <div class="fq-header">
+    <h2>Feedback Questions</h2>
+    <p class="fq-subtext">Manage the questions shown to users filling out this feedback form.</p>
+  </div>
+
+  <p class="fq-error" *ngIf="errorMsg">{{ errorMsg }}</p>
+
+  <!-- ── Add / Edit form ── -->
+  <form [formGroup]="questionForm" (ngSubmit)="onSubmit()" class="fq-form">
+
+    <div class="fq-row">
+      <label class="fq-label">Question Text</label>
+      <textarea
+        formControlName="QuestionText"
+        class="fq-control"
+        rows="2"
+        placeholder="e.g. How satisfied are you with the event organization?"></textarea>
+      <div class="fq-field-error"
+           *ngIf="questionForm.get('QuestionText').touched && questionForm.get('QuestionText').invalid">
+        Question text is required
+      </div>
+    </div>
+
+    <div class="fq-row-group">
+      <div class="fq-row">
+        <label class="fq-label">Question Type</label>
+        <select formControlName="QuestionType" class="fq-control">
+          <option *ngFor="let t of questionTypes" [value]="t.value">{{ t.label }}</option>
+        </select>
+      </div>
+
+      <div class="fq-row">
+        <label class="fq-label">Display Order</label>
+        <input type="number" formControlName="DisplayOrder" class="fq-control" min="1" />
+      </div>
+    </div>
+
+    <div class="fq-row" *ngIf="needsOptions">
+      <label class="fq-label">Options (comma-separated)</label>
+      <input
+        type="text"
+        formControlName="Options"
+        class="fq-control"
+        placeholder="e.g. Excellent, Good, Average, Poor" />
+      <div class="fq-field-error"
+           *ngIf="questionForm.get('Options').touched && questionForm.get('Options').invalid">
+        At least one option is required for this question type
+      </div>
+    </div>
+
+    <div class="fq-row-group">
+      <label class="fq-checkbox">
+        <input type="checkbox" formControlName="IsRequired" />
+        Required question
+      </label>
+
+      <label class="fq-checkbox">
+        <input type="checkbox" formControlName="IsActive" />
+        Active (visible on the form)
+      </label>
+    </div>
+
+    <div class="fq-btn-row">
+      <button type="submit" class="fq-btn fq-btn-primary" [disabled]="saving">
+        <span class="fq-spinner" *ngIf="saving"></span>
+        {{ editingId ? 'Update Question' : 'Add Question' }}
+      </button>
+      <button type="button" class="fq-btn fq-btn-secondary" (click)="cancelEdit()" *ngIf="editingId">
+        Cancel
+      </button>
+    </div>
+  </form>
+
+  <!-- ── Existing questions list ── -->
+  <div class="fq-list-section">
+    <h3>Questions on this form</h3>
+
+    <p class="fq-loading" *ngIf="loading">Loading questions...</p>
+    <p class="fq-empty" *ngIf="!loading && questions.length === 0">No questions added yet.</p>
+
+    <table class="fq-table" *ngIf="!loading && questions.length > 0">
+      <thead>
+        <tr>
+          <th style="width:60px;">Order</th>
+          <th>Question</th>
+          <th style="width:110px;">Type</th>
+          <th style="width:70px;">Required</th>
+          <th style="width:70px;">Active</th>
+          <th style="width:150px;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let q of questions; let i = index" [class.fq-inactive-row]="!q.IsActive">
+          <td>
+            <div class="fq-order-controls">
+              <button type="button" class="fq-arrow-btn" (click)="moveUp(i)" [disabled]="i === 0">▲</button>
+              <button type="button" class="fq-arrow-btn" (click)="moveDown(i)" [disabled]="i === questions.length - 1">▼</button>
+            </div>
+          </td>
+          <td>{{ q.QuestionText }}</td>
+          <td>{{ q.QuestionType }}</td>
+          <td>{{ q.IsRequired ? 'Yes' : 'No' }}</td>
+          <td>
+            <label class="fq-toggle">
+              <input type="checkbox" [checked]="q.IsActive" (change)="toggleActive(q)" />
+            </label>
+          </td>
+          <td class="fq-action-cell">
+            <button type="button" class="fq-link-btn" (click)="editQuestion(q)">Edit</button>
+            <button type="button" class="fq-link-btn fq-link-danger" (click)="deleteQuestion(q)">Delete</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
