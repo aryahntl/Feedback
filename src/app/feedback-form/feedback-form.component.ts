@@ -8,12 +8,12 @@ import { Api } from '../services/api';
   styleUrls: ['./feedback-form.component.css']
 })
 export class FeedbackFormComponent implements OnInit {
-  isSubmitted:boolean= false
+  isSubmitted: boolean = false
   feedbackId: any;
   query: any;
   EmployeeName: string;
   OrganisationID: number;
-  feedBackList:any;
+  feedBackList: any;
   responsedata = this.getInitialResponsedata();
   isError: boolean = false;
   isFeedBackForm = true;
@@ -37,7 +37,7 @@ export class FeedbackFormComponent implements OnInit {
       eventDetails: '',
       eventDate: '',
       FeedbackFromID: Number(this.feedbackId),
-      
+
     };
   }
 
@@ -51,7 +51,6 @@ export class FeedbackFormComponent implements OnInit {
   //  localStorage.removeItem('isFeedBackForm');
   //}
   ngOnInit() {
-    this.getAllFeedBackDetails();
     //this.router.events.subscribe((event) => {
     //  if (event instanceof NavigationEnd) {
     //    // Get the current route
@@ -78,8 +77,10 @@ export class FeedbackFormComponent implements OnInit {
 
       this.responsedata.FeedbackFromID = this.feedbackId;
     });
-    
-  
+    console.log("feedbackId =", this.feedbackId);
+    console.log("FeedbackFromID =", this.responsedata.FeedbackFromID);
+    this.getAllFeedBackDetails();
+
   }
   getEmpName(employeeId) {
     if (employeeId > 0) {
@@ -88,21 +89,22 @@ export class FeedbackFormComponent implements OnInit {
           this.EmployeeName = result.EmployeeList[0].FullName;
           this.OrganisationID = result.EmployeeList[0].OrganizationID;
         }
-        });
+      });
     } else {
       this.isError = true;
-        console.error('EmployeeID is undefined or null.');
-      }
-    
+      console.error('EmployeeID is undefined or null.');
+    }
+
   }
 
   getAllFeedBackDetails() {
     this.api.postUrlData('FeedbackFormSelectAll', null).subscribe((result) => {
       if (result.FeedbackFormList.length > 0) {
         this.AllFeedbackForm = result.FeedbackFormList;
-        const exists = result.FeedbackFormList.some(
-          (res) => res.FeedbackFormID == Number(this.responsedata.FeedbackFromID)
-        );
+        const exists = result.FeedbackFormList.some(res => {
+          console.log(res.FeedbackFormID, this.responsedata.FeedbackFromID);
+          return res.FeedbackFormID == Number(this.responsedata.FeedbackFromID);
+        });
         if (!exists) {
 
           this.isError = true;
@@ -114,30 +116,33 @@ export class FeedbackFormComponent implements OnInit {
         this.isError = true;
         console.log('FeedbackResponseList is empty or not available.');
       }
+      console.log(result.FeedbackFormList);
+      console.log(this.responsedata.FeedbackFromID);
     });
+
   }
 
 
   getFeedBackById() {
     this.query = 'FeedbackFormID=' + this.feedbackId;
-   
+
     const formlist = this.AllFeedbackForm.find((feedbackForm) => Number(feedbackForm.FeedbackFormID) == Number(this.feedbackId));
-   
+
     this.feedBackList = formlist;
     //this.api.postUrlData('FeedbackFormSelect?' + this.query, null).subscribe((result) => {
-     
-      //this.feedBackList = result.FeedbackFormList;
-      
-      this.getEmpName(this.feedBackList.EmployeeID)
+
+    //this.feedBackList = result.FeedbackFormList;
+
+    this.getEmpName(this.feedBackList.EmployeeID)
     if (this.feedBackList) {
       let EventDatenDetail = this.feedBackList.EventDatenDetail;
-        
-        this.responsedata.EventDatenDetail = EventDatenDetail;
-        let splitted = EventDatenDetail.split(' ');
-        this.responsedata.eventDetails = splitted.slice(0, splitted.length - 1).join(' ');
-        this.responsedata.eventDate = splitted.pop();
 
-      }
+      this.responsedata.EventDatenDetail = EventDatenDetail;
+      let splitted = EventDatenDetail.split(' ');
+      this.responsedata.eventDetails = splitted.slice(0, splitted.length - 1).join(' ');
+      this.responsedata.eventDate = splitted.pop();
+
+    }
 
     //})
   }
@@ -162,15 +167,15 @@ export class FeedbackFormComponent implements OnInit {
 
             this.api.postUrlData('TicketInsert', JSON.stringify(body)).subscribe((data) => {
             })
-            
+
           }
-          
+
         }
       }
 
     },
     )
-   
+
   }
 
 }

@@ -70,7 +70,7 @@ export class FeedbackResponseComponent implements OnInit {
   }
 
   getAllFeedBackResponse(): void {
-    this.api.postUrlData(`FeedbackResponseSelectAllByQuery?Query=FeedbackFromID=${this.feedbackId}`, null)
+    this.api.postUrlData(`FeedbackResponseSelectAllByQuery?Query=FeedbackFromID=${this.feedbackId}&OrderByColumns=Name`, null)
       .subscribe(result => {
         this.feedbackDetails = result.FeedbackResponseList;
         this.totalCount = result.FeedbackResponseList.length;

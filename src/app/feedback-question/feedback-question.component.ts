@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
@@ -13,6 +13,8 @@ export interface FeedbackQuestion {
   IsRequired: boolean;
   DisplayOrder: number;
   IsActive: boolean;
+  DateAdded?: string;
+  DateModified?: string;
 }
 
 @Component({
@@ -20,7 +22,7 @@ export interface FeedbackQuestion {
   templateUrl: './feedback-question.component.html',
   styleUrls: ['./feedback-question.component.css']
 })
-export class FeedbackQuestionComponent implements OnInit {
+export class FeedbackQuestionComponent implements OnInit, OnChanges {
 
   // Pass the FeedbackFormID in from the parent (route param, or a form-picker screen)
   @Input() feedbackFromID: number;
@@ -41,6 +43,7 @@ export class FeedbackQuestionComponent implements OnInit {
 
   questionForm: FormGroup;
   editingId: number = null; // null = adding new, otherwise ID of question being edited
+  selectedQuestion: FeedbackQuestion;
 
   constructor(private fb: FormBuilder, private api: Api) { }
 
@@ -59,6 +62,17 @@ export class FeedbackQuestionComponent implements OnInit {
       }
       optionsControl.updateValueAndValidity();
     });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+
+    if (changes.feedbackFromID &&
+      changes.feedbackFromID.currentValue) {
+
+      this.loadQuestions();
+      this.cancelEdit(); // optional
+    }
+
   }
 
   buildForm(): void {
@@ -81,9 +95,9 @@ export class FeedbackQuestionComponent implements OnInit {
     this.loading = true;
     this.errorMsg = '';
 
-    const query = 'FeedbackFormID=' + this.feedbackFromID;
+    const query = 'FeedbackFormID=' + encodeURIComponent(this.feedbackFromID);
 
-    this.api.postUrlData("FeedbackQuestionSelectAllByQuery?Query=" + encodeURIComponent(query),null).subscribe(
+    this.api.postUrlData(`FeedbackQuestionSelectAllByQuery?Query=${query}&OrderByColumns=IsActive`, null).subscribe(
       (res) => {
         const list: FeedbackQuestion[] = res.FeedbackQuestionList || res || [];
         this.questions = list
@@ -112,6 +126,7 @@ export class FeedbackQuestionComponent implements OnInit {
 
   editQuestion(q: FeedbackQuestion): void {
     this.editingId = q.FeedbackQuestionID;
+    this.selectedQuestion = q;
     this.questionForm.patchValue({
       QuestionText: q.QuestionText,
       QuestionType: q.QuestionType,
@@ -146,11 +161,16 @@ export class FeedbackQuestionComponent implements OnInit {
       DisplayOrder: formValue.DisplayOrder,
       IsActive: formValue.IsActive,
       UpdatedByUser: 'Admin' // replace with logged-in user's name
+
     };
 
     if (this.editingId) {
       // ── Update existing question ──
-      const updatePayload = { FeedbackQuestionID: this.editingId, ...payload };
+      const updatePayload = {
+        FeedbackQuestionID: this.editingId,
+        ...payload, DateAdded: this.selectedQuestion.DateAdded,
+        DateModified: new Date()
+      };
       this.api.postUrlData("FeedbackQuestionUpdate", JSON.stringify(updatePayload)).subscribe(
         () => {
           this.saving = false;
@@ -165,8 +185,8 @@ export class FeedbackQuestionComponent implements OnInit {
       );
     } else {
       // ── Insert new question ──
-      var functionName = "FeedbackQuestionInsert";// "FeedbackQuestionUpdate";
-      this.api.postUrlData(functionName, JSON.stringify(payload)).subscribe(
+      var InsertPayload = { ...payload, DateAdded: new Date()};
+      this.api.postUrlData("FeedbackQuestionInsert", JSON.stringify(InsertPayload)).subscribe(
         () => {
           this.saving = false;
           this.buildForm();
@@ -185,7 +205,7 @@ export class FeedbackQuestionComponent implements OnInit {
   deleteQuestion(q: FeedbackQuestion): void {
     if (!confirm('Delete this question? This cannot be undone.')) { return; }
 
-    this.api.postUrlData("FeedbackQuestionDeleteByID?FeedbackQuestionID=" + q.FeedbackQuestionID, {}).subscribe(
+    this.api.postUrlData("FeedbackQuestionDelete?FeedbackQuestionID=" + q.FeedbackQuestionID, {}).subscribe(
       () => {
         this.questions = this.questions.filter(item => item.FeedbackQuestionID !== q.FeedbackQuestionID);
         if (this.editingId === q.FeedbackQuestionID) { this.cancelEdit(); }

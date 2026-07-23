@@ -1,5 +1,5 @@
 using System;
-namespace CAPS_AI_Web.Models
+namespace FeedbackAPI.Models
 {
 	public class FeedbackResponse
 	{

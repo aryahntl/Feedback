@@ -4,10 +4,10 @@ using System.Data;
 using Microsoft.Data.SqlClient;
 using System.Data.SqlTypes;
 using System.Collections.Generic;
-using CAPS_AI_Web.Models;
-using CAPS_AI_Web.DataAccessService;
+using FeedbackAPI.Models;
+using FeedbackAPI.DataAccessService;
 
-namespace CAPS_AI_Web.API
+namespace FeedbackAPI.Controllers
 {
 	public class FeedbackFormAPI : Controller
 	{

@@ -1,0 +1,12 @@
+/*.modal-backdrop {
+  background-color: rgba(0, 0, 0, 0.5); 
+  backdrop-filter: blur(5px); 
+}*/
+
+.modal-dialog{
+    margin-top:45px;
+}
+
+.content-section {
+  width: 656px;
+}

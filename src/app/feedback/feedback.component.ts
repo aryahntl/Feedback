@@ -61,8 +61,8 @@ export class FeedbackComponent implements OnInit {
   isAdminUser = localStorage.getItem('IsAdminUser');
   allFeedBackDetails = [];
   AllFeedbackDetail:any[]=[]
-  OrganizationID = localStorage.getItem('currentOrgID');
-  EmployeeList: [];
+  OrganizationID = 4022|| localStorage.getItem('currentOrgID') ;
+  EmployeeList: any[] = [];
   query: any;
   isUpdate: boolean = false;
   feedbackData = this.getInitialFeedbackData();
@@ -347,7 +347,7 @@ gotoDashboard(){
       return;
     } 
     this.query = "FeedbackFormID=" + Number(data.search);
-    this.api.postUrlData('FeedbackFormSelectAllByQuery?Query=' + this.query, null).subscribe((result) => {
+    this.api.postUrlData(`FeedbackFormSelectAllByQuery?Query=${this.query}&OrderByColumns=Signature`, null).subscribe((result) => {
       this.allFeedBackDetails = result.FeedbackFormList;
       this.seperateEventDetails();
       this.allFeedBackDetails = this.allFeedBackDetails.map(ratingItem => ({
@@ -638,12 +638,13 @@ gotoDashboard(){
   }
 
   employeeDropDown() {
-    let query = "OrganizationID=" + this.globalOrg.organizationID+" and IsActive=1";
-    this.api.postUrlData('EmployeeSelectAllByQuery?Query=' + query, null).subscribe((result) => {
+    let query = "OrganizationID=" + 4022+" and IsActive=1";
+    this.api.postUrlData(`EmployeeSelectAllByQuery?Query=${query}&OrderByColumns=FullName`, null).subscribe((result) => {
       if (result.EmployeeList) {
         this.EmployeeList = result.EmployeeList;
         this.AllEmployee = result.EmployeeList;
       }
+      console.log(this.EmployeeList);
       this.getFeedbackEmployeeDropDOwn();
     })
   }
@@ -662,7 +663,7 @@ gotoDashboard(){
        
         localStorage.setItem('FeedbackEmployee', this.selectedEmployeeId);
       }
-      this.api.postUrlData('FeedbackFormSelectAllByQuery?Query=' + this.query, null).subscribe(
+      this.api.postUrlData(`FeedbackFormSelectAllByQuery?Query=${this.query}&OrderByColumns=Signature`, null).subscribe(
         async (result) => {
           if (Array.isArray(result.FeedbackFormList) ) {
             this.allFeedBackDetails = result.FeedbackFormList;

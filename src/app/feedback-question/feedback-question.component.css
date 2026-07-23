@@ -3,6 +3,11 @@
   max-width: 760px;
   margin: 0 auto;
   padding: 24px;
+
+  max-height: 550px;
+  overflow-y: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
 }
 
 .fq-header h2 {
@@ -260,3 +265,4 @@
 .fq-link-danger {
   color: #ef4444;
 }
+

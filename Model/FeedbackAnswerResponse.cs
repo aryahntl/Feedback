@@ -1,5 +1,5 @@
 using System;
-namespace CAPS_AI_Web.Models
+namespace FeedbackAPI.Models
 {
 	public class FeedbackAnswerResponse
 	{
@@ -8,11 +8,11 @@ namespace CAPS_AI_Web.Models
 		private int feedbackAnswerResponseID;
 		private int feedbackResponseID;
 		private int feedbackQuestionID;
-		private string answerText;
+		private string? answerText;
 		private int answerRating;
 		private DateTime dateAdded;
 		private DateTime dateModified;
-		private string updatedByUser;
+		private string? updatedByUser;
 
 		#endregion
 
@@ -87,7 +87,7 @@ namespace CAPS_AI_Web.Models
 		/// <summary>
 		/// Gets or sets the AnswerText value.
 		/// </summary>
-		public  string AnswerText
+		public  string? AnswerText
 		{
 			get { return answerText; }
 			set { answerText = value; }
@@ -123,7 +123,7 @@ namespace CAPS_AI_Web.Models
 		/// <summary>
 		/// Gets or sets the UpdatedByUser value.
 		/// </summary>
-		public  string UpdatedByUser
+		public  string? UpdatedByUser
 		{
 			get { return updatedByUser; }
 			set { updatedByUser = value; }

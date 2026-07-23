@@ -12,13 +12,10 @@
 
     <div class="fq-row">
       <label class="fq-label">Question Text</label>
-      <textarea
-        formControlName="QuestionText"
-        class="fq-control"
-        rows="2"
+      <textarea formControlName="QuestionText" class="fq-control" rows="2"
         placeholder="e.g. How satisfied are you with the event organization?"></textarea>
       <div class="fq-field-error"
-           *ngIf="questionForm.get('QuestionText').touched && questionForm.get('QuestionText').invalid">
+        *ngIf="questionForm.get('QuestionText').touched && questionForm.get('QuestionText').invalid">
         Question text is required
       </div>
     </div>
@@ -39,13 +36,9 @@
 
     <div class="fq-row" *ngIf="needsOptions">
       <label class="fq-label">Options (comma-separated)</label>
-      <input
-        type="text"
-        formControlName="Options"
-        class="fq-control"
+      <input type="text" formControlName="Options" class="fq-control"
         placeholder="e.g. Excellent, Good, Average, Poor" />
-      <div class="fq-field-error"
-           *ngIf="questionForm.get('Options').touched && questionForm.get('Options').invalid">
+      <div class="fq-field-error" *ngIf="questionForm.get('Options').touched && questionForm.get('Options').invalid">
         At least one option is required for this question type
       </div>
     </div>
@@ -75,7 +68,7 @@
 
   <!-- ── Existing questions list ── -->
   <div class="fq-list-section">
-    <h3>Questions on this form</h3>
+    <h3>Questions on this form ({{questions.length}})</h3>
 
     <p class="fq-loading" *ngIf="loading">Loading questions...</p>
     <p class="fq-empty" *ngIf="!loading && questions.length === 0">No questions added yet.</p>
@@ -96,7 +89,8 @@
           <td>
             <div class="fq-order-controls">
               <button type="button" class="fq-arrow-btn" (click)="moveUp(i)" [disabled]="i === 0">▲</button>
-              <button type="button" class="fq-arrow-btn" (click)="moveDown(i)" [disabled]="i === questions.length - 1">▼</button>
+              <button type="button" class="fq-arrow-btn" (click)="moveDown(i)"
+                [disabled]="i === questions.length - 1">▼</button>
             </div>
           </td>
           <td>{{ q.QuestionText }}</td>
@@ -108,8 +102,11 @@
             </label>
           </td>
           <td class="fq-action-cell">
-            <button type="button" class="fq-link-btn" (click)="editQuestion(q)">Edit</button>
-            <button type="button" class="fq-link-btn fq-link-danger" (click)="deleteQuestion(q)">Delete</button>
+
+
+            <i class="fas fa-edit fq-link-btn" (click)="editQuestion(q)"> </i>
+               
+            <i class="fas fa-trash fq-link-btn fq-link-danger" (click)="deleteQuestion(q)"> </i>
           </td>
         </tr>
       </tbody>
