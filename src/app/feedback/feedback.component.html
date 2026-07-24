@@ -233,7 +233,7 @@
         <div class="d-flex col-12  col-md-4 mb-sm-2 justify-content-end align-items-center">
           <div>
 
-            <select  class="card-dropdown org-dropdown" #dropdownlist name="EmployeeID"
+            <select class="card-dropdown org-dropdown" #dropdownlist name="EmployeeID"
               [(ngModel)]="feedbackData.EmployeeID" (change)="getFeedbackEmployeeDropDOwn()">
               <option *ngFor="let item of EmployeeList; let i = index" [value]="item.EmployeeID">
                 {{item.FullName}}({{item.EmployeeCode}})</option>
@@ -259,13 +259,12 @@
     </div>
 
 
-    <div class="row  ">
+    <div class="feedback-grid">
 
 
 
       <div *ngIf="allFeedBackDetails.length==0" class="text-center text-black ml-3 mt-4 ">No Feedback Found</div>
-      <div [ngClass]="{'col-xl-3': allFeedBackDetails.length > 1, 'col-12': allFeedBackDetails.length === 1}"
-        class="col-xl-4 col-12 col-md-6 mt-3  mb-2" *ngFor="let feedback of allFeedBackDetails">
+      <div class="feedback-item" *ngFor="let feedback of allFeedBackDetails">
 
         <div class="card card-style square-card shadow-sm">
           <div class="card-header  d-flex justify-content-between align-items-center">
@@ -285,44 +284,51 @@
 
 
             <div class="row">
-              <div class="col-10">
+              <div class="col-12">
 
+                <div class="qr-wrapper">
 
-                <div [id]="'qr-code-container-' + feedback.FeedbackFormID">
+                  <div class="qrLinkSection">
 
-                  <div class="qrContainer">
-                    <ngx-qrcode style="margin: 0px" [elementType]="'url'" [value]="feedback.QRLink"
-                      [width]="250"></ngx-qrcode>
+                    <button (click)="downloadQRCodeWithText(feedback)">
+                      <i class="fa fa-download"></i>
+                    </button>
+
+                    <button (click)="copyLink(feedback.QRLink,feedback)">
+                      <i class="fa fa-copy"></i>
+                    </button>
+                    <p *ngIf="feedback.linkCopied" class="text-success">Link Copied</p>
 
                   </div>
 
-                  <p style="margin:0px;color:blue; text-align:center; font-size: 12px;">{{ feedback.textBelowQRCode }}
-                  </p>
+                  <div [id]="'qr-code-container-' + feedback.FeedbackFormID">
+
+                    <div class="qrContainer">
+                      <ngx-qrcode [elementType]="'url'" [value]="feedback.QRLink" [width]="250">
+                      </ngx-qrcode>
+                    </div>
+
+                    <div class="feedback-message">
+                      <i class="fa fa-bullhorn"></i>
+                      {{feedback.textBelowQRCode}}
+                    </div>
+
+                  </div>
 
                 </div>
 
               </div>
-              <div class="col-2">
-                <div class="qrLinkSection">
-                  <button class="btn edit-btn p-0 border " (click)="downloadQRCodeWithText(feedback)">
-                    <i class="fa fa-download"></i>
-                  </button>
 
-                  <button class="btn edit-btn p-0" (click)="copyLink(feedback.QRLink,feedback)">
-                    <i class="fa fa-copy"></i>
-                  </button>
-                  <p *ngIf="feedback.linkCopied" class="text-success">Link Copied</p>
-                </div>
 
-              </div>
+
               <div class="col-12 mt-1 mb-1">
                 <div class="row ">
-                  <div class="col-4">
+                  <div class="col-12">
 
 
                     <p class="card-text text-center">
                       <ng-container *ngIf="feedback.RelatedTo && feedback.eventDate">
-                        {{ feedback.RelatedTo }} on &nbsp; {{ feedback.eventDate  }}
+                        {{ feedback.RelatedTo }} on &nbsp; {{ feedback.eventDate }}
                       </ng-container>
 
 
@@ -332,44 +338,52 @@
 
 
                       <ng-container *ngIf="!feedback.RelatedTo && feedback.eventDate && feedback.eventDate  !=null">
-                        Event Date :- {{ feedback.eventDate  }}
+                        Event Date :- {{ feedback.eventDate }}
                       </ng-container>
                     </p>
+
                     <div>
                       <p>{{RecordStatus.Message}}</p>
                     </div>
+                    <!-- Action Buttons -->
+                    <div class="feedback-actions">
+
+                      <button class="action-btn question-btn" (click)="openFeedbackQuestionPage(feedback)">
+
+                        <i class="fa fa-plus-circle"></i>
+
+                        <span>Add Questions</span>
+
+                      </button>
+
+                      <button class="action-btn response-btn"
+                        (click)="openFeedbackResponsePage(feedback.FeedbackFormID)">
+
+                        <i class="fa fa-chart-bar"></i>
+
+                        <span>View Response</span>
+
+                      </button>
+
+                    </div>
+
 
                   </div>
-                  <div class="col-md-4">
-                    <button (click)="openFeedbackQuestionPage(feedback)" class=" btn-secondary ml-4 p-0">
-
-                      Add Questions
-                    </button>
-                  </div>
-                  <div class="col-4">
-                    <button (click)="openFeedbackResponsePage(feedback.FeedbackFormID)" class=" btn-secondary ml-4 p-0">
-
-                      View Response
-                    </button>
-                  </div>
-
-
                 </div>
               </div>
-            </div>
 
+            </div>
+            <div class="card-footer text-muted">
+              <small>Date Added: {{ feedback.DateAdded | date: 'dd-MM-yy' }}</small>
+            </div>
           </div>
-          <div class="card-footer text-muted">
-            <small>Date Added: {{ feedback.DateAdded | date: 'dd-MM-yy' }}</small>
-          </div>
+
         </div>
+
 
       </div>
 
 
     </div>
 
-
   </div>
-
-</div>
