@@ -6,6 +6,7 @@ import { FormsModule,ReactiveFormsModule  } from '@angular/forms';
 import { NgxQRCodeModule } from 'ngx-qrcode2';
 import { GridModule } from 'smart-webcomponents-angular/grid';
 import { WindowModule } from 'smart-webcomponents-angular/window';
+import { NgxMasonryModule } from 'ngx-masonry';
 
 import { environment } from '../environments/environment';
 import { ModalsComponent } from './modals/modals.component';
@@ -47,7 +48,8 @@ import { FeedbackQuestionComponent } from './feedback-question/feedback-question
     NgxQRCodeModule,
     GridModule,
     WindowModule,
-    ReactiveFormsModule 
+    ReactiveFormsModule,
+    NgxMasonryModule
   ],
   providers: [
     {

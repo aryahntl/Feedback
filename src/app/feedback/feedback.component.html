@@ -258,24 +258,32 @@
 
     </div>
 
+    <ngx-masonry class="feedback-masonry" [options]="masonryOptions">
 
-    <div class="feedback-grid">
+      <div *ngIf="allFeedBackDetails.length==0" class="text-center text-black ml-3 mt-4">
+        No Feedback Found
+      </div>
 
-
-
-      <div *ngIf="allFeedBackDetails.length==0" class="text-center text-black ml-3 mt-4 ">No Feedback Found</div>
-      <div class="feedback-item" *ngFor="let feedback of allFeedBackDetails">
+      <div ngxMasonryItem class="feedback-item" *ngFor="let feedback of allFeedBackDetails">
 
         <div class="card card-style square-card shadow-sm">
           <div class="card-header  d-flex justify-content-between align-items-center">
             <h5 class="card-title empName">{{ feedback.eventDetails}}</h5>
-            <div class="">
-              <button class=" edit-btn" (click)="editOpen(feedback)">
-                <i class="fa fa-edit"></i>
+            <div class="card-menu">
+
+              <button class="menu-btn" (click)="feedback.showMenu = !feedback.showMenu">
+
+                <i class="fa fa-ellipsis-v"></i>
+
               </button>
-              <button class="delete" (click)="DeleteSelectedFeedBackForm(feedback)">
-                <i class="fa fa-trash"></i>
-              </button>
+              <div class="menu-dropdown" *ngIf="feedback.showMenu">
+                <button  (click)="editOpen(feedback)">
+                  <i class="fa fa-edit"></i>
+                </button>
+                <button class="delete-item" (click)="DeleteSelectedFeedBackForm(feedback)">
+                  <i class="fa fa-trash"></i>
+                </button>
+              </div>
             </div>
 
 
@@ -343,7 +351,7 @@
                     </p>
 
                     <div>
-                      <p>{{RecordStatus.Message}}</p>
+                      <p class="status-message">{{RecordStatus.Message}}</p>
                     </div>
                     <!-- Action Buttons -->
                     <div class="feedback-actions">
@@ -380,10 +388,9 @@
 
         </div>
 
-
       </div>
 
-
-    </div>
-
+    </ngx-masonry>
   </div>
+
+</div>

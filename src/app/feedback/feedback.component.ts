@@ -40,6 +40,7 @@ import { GlobalSelectedOrg, OrganizationService } from '../services/organization
 import { Router, ActivatedRoute } from '@angular/router';
 import { GridColumn, GridComponent } from 'smart-webcomponents-angular/grid';
 import { WindowComponent } from 'smart-webcomponents-angular/window';
+import { NgxMasonryComponent, NgxMasonryOptions } from 'ngx-masonry';
 
 declare var $: any;
 
@@ -54,7 +55,13 @@ export class FeedbackComponent implements OnInit {
   @ViewChild('commentWindow', { read: WindowComponent, static: false }) commentWindow!: WindowComponent;
   @ViewChild('window', { read: WindowComponent, static: false }) smartwindow!: WindowComponent;
 
+  @ViewChild(NgxMasonryComponent, { static: false })  masonry: NgxMasonryComponent;
 
+  public masonryOptions: NgxMasonryOptions = {
+    transitionDuration: '0.3s',
+    gutter: 20,
+    fitWidth: true
+  };
   textBelowQRCode: string = '';
   isSubmitted: boolean = false;
   isError: boolean = false;
@@ -263,6 +270,7 @@ export class FeedbackComponent implements OnInit {
       console.error('Error in subscription:', error);
     });
   }
+
 
   loadDetail() {
     this.getAllFeedbackResponse();
