@@ -62,6 +62,7 @@ export class FeedbackComponent implements OnInit {
     gutter: 20,
     fitWidth: true
   };
+  
   textBelowQRCode: string = '';
   isSubmitted: boolean = false;
   isError: boolean = false;

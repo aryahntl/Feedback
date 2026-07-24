@@ -1,313 +1,1206 @@
-.fq-wrapper {
-  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-  max-width: 100vw;
-  margin: 0 auto;
-  padding: 24px;
+/* ===========================================
+   PREMIUM ERP UI - GLOBAL LAYOUT
+=========================================== */
 
-  max-height: 100vh;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: #f4f7fb;
+}
+
+.fq-wrapper {
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  background: #f4f7fb;
+
+  height: calc(100vh - 20px);
+  padding: 20px;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+}
+
+/* ===========================================
+   HEADER
+=========================================== */
+
+.fq-header {
+
+  background: #ffffff;
+
+  border-radius: 18px;
+
+  padding: 24px 30px;
+
+  flex-shrink: 0;
+  margin-bottom: 20px;
+
+  border: 1px solid #edf1f7;
+
+  box-shadow:
+    0 2px 8px rgba(15, 23, 42, .04),
+    0 12px 35px rgba(15, 23, 42, .06);
+
 }
 
 .fq-header h2 {
-  font-size: 19px;
+
+  margin: 0;
+
+  font-size: 28px;
+
   font-weight: 700;
-  color: #1e293b;
-  margin: 0 0 4px;
+
+  color: #172b4d;
+
+  letter-spacing: .2px;
+
 }
 
 .fq-subtext {
+
+  margin-top: 8px;
+
   color: #64748b;
-  font-size: 12.5px;
-  margin: 0 0 20px;
+
+  font-size: 14px;
+
+  line-height: 22px;
+
 }
+
+/* ===========================================
+   ERROR
+=========================================== */
 
 .fq-error {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #ef4444;
-  font-size: 12.5px;
-  font-weight: 600;
-  padding: 10px 14px;
-  border-radius: 8px;
-  margin-bottom: 16px;
+
+  background: #fff4f4;
+
+  color: #dc2626;
+
+  border-left: 5px solid #ef4444;
+
+  border-radius: 10px;
+
+  padding: 14px 18px;
+
+  font-size: 13px;
+
+  margin-bottom: 18px;
+
+  box-shadow: 0 4px 14px rgba(239, 68, 68, .08);
+
 }
 
-.fq-content {
-  display: flex;
-  gap: 25px;
-  align-items: flex-start;
+/* ===========================================
+   MAIN LAYOUT
+=========================================== */
+
+.fq-content{
+    display: flex;
+    gap: 24px;
+    align-items: stretch;
+
+    flex: 1;
+    min-height: 0;      /* IMPORTANT */
+    overflow: hidden;
 }
+
+/* ===========================================
+   LEFT PANEL
+=========================================== */
 
 .fq-left {
-  width: 35%;
+
+  width: 32%;
+
+  flex-shrink: 0;
+
+  height: 100%;
+
   position: sticky;
-  top: 20px;
+
+  top: 0;
+
 }
 
-.fq-right {
-  width: 65%;
+/* ===========================================
+   RIGHT PANEL
+=========================================== */
+
+.fq-right{
+    width:68%;
+    display:flex;
+    flex-direction:column;
+
+    flex:1;
+    min-height:0;       /* IMPORTANT */
+    overflow:hidden;
 }
 
-.fq-list-section {
-  max-height: 650px;
-  overflow-y: auto;
-}
-
-/* ── Form ── */
+/* ===========================================
+   FORM CARD
+=========================================== */
 
 .fq-form {
-   background:#fff;
-  border: 1px solid #e2e8f0;
-  box-shadow:0 10px 30px rgba(0,0,0,.08);
-  border-radius: 12px;
-  padding: 20px 22px;
-  margin-bottom: 28px;
+
+  background: #ffffff;
+
+  border-radius: 18px;
+
+  padding: 24px;
+  height: 100%;
+
+  overflow: hidden;
+
+  border: 1px solid #edf1f7;
+
+  box-shadow:
+    0 2px 8px rgba(15, 23, 42, .04),
+    0 12px 30px rgba(15, 23, 42, .05);
+
+  transition: .30s;
+
 }
 
+.fq-form:hover {
+
+  box-shadow:
+    0 5px 18px rgba(15, 23, 42, .06),
+    0 18px 45px rgba(15, 23, 42, .08);
+
+}
+
+/* ===========================================
+   FORM SPACING
+=========================================== */
+
 .fq-row {
-  margin-bottom: 14px;
+
+  margin-bottom: 18px;
+
 }
 
 .fq-row-group {
+
   display: flex;
-  gap: 16px;
-  margin-bottom: 14px;
+
+  gap: 18px;
+
+  margin-bottom: 18px;
+
 }
 
 .fq-row-group .fq-row {
+
   flex: 1;
+
   margin-bottom: 0;
+
 }
+
+/* ===========================================
+   RIGHT CARD
+=========================================== */
+
+.fq-list-section{
+
+    background:#fff;
+
+    border-radius:18px;
+
+    border:1px solid #edf1f7;
+
+    box-shadow:
+        0 2px 8px rgba(15,23,42,.04),
+        0 12px 30px rgba(15,23,42,.05);
+
+    padding:22px;
+
+    flex:1;
+
+    min-height:0;
+
+    overflow-y:auto;
+
+    overflow-x:hidden;
+
+}
+
+/* ===========================================
+   LIST TITLE
+=========================================== */
+
+.fq-list-section h3 {
+
+  margin: 0 0 18px;
+
+  font-size: 20px;
+
+  font-weight: 700;
+
+  color: #172b4d;
+
+}
+
+/* ===========================================
+   LABELS
+=========================================== */
 
 .fq-label {
+
   display: block;
-  font-size: 12.5px;
+
+  margin-bottom: 8px;
+
+  font-size: 13px;
+
   font-weight: 600;
+
   color: #334155;
-  margin-bottom: 5px;
+
+  letter-spacing: .2px;
+
 }
 
+/* ===========================================
+   INPUTS
+=========================================== */
+
 .fq-control {
+
   width: 100%;
-  padding: 9px 12px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  font-size: 13px;
+
+  height: 46px;
+
+  padding: 0 16px;
+
+  border: 1px solid #dbe4ee;
+
+  border-radius: 10px;
+
+  background: #fff;
+
   color: #1e293b;
-  background: white;
+
+  font-size: 14px;
+
+  transition: all .25s ease;
+
   outline: none;
-  transition: border-color .15s, box-shadow .15s;
+
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .03);
+
   font-family: inherit;
+
+}
+
+textarea.fq-control {
+
+  min-height: 90px;
+
+  padding: 14px 16px;
+
   resize: vertical;
+
+  line-height: 22px;
+
+}
+
+select.fq-control {
+
+  cursor: pointer;
+
+  appearance: none;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='%2364748b' viewBox='0 0 16 16'%3E%3Cpath d='M4.646 6.646a.5.5 0 0 1 .708 0L8 9.293l2.646-2.647a.5.5 0 0 1 .708.708l-3 3a.5.5 0 0 1-.708 0l-3-3a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+
+  background-repeat: no-repeat;
+
+  background-position: right 14px center;
+
+  padding-right: 40px;
+
+}
+
+.fq-control::placeholder {
+
+  color: #94a3b8;
+
+}
+
+.fq-control:hover {
+
+  border-color: #cbd5e1;
+
 }
 
 .fq-control:focus {
+
   border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+
+  box-shadow:
+    0 0 0 4px rgba(37, 99, 235, .10);
+
 }
 
+/* ===========================================
+   VALIDATION
+=========================================== */
+
 .fq-field-error {
-  color: #ef4444;
-  font-size: 11px;
-  margin-top: 4px;
-  font-weight: 600;
+
+  margin-top: 6px;
+
+  font-size: 12px;
+
+  color: #dc2626;
+
+  font-weight: 500;
+
+}
+
+/* ===========================================
+   CHECKBOXES
+=========================================== */
+
+.fq-row-group:last-of-type {
+
+  display: flex;
+
+  gap: 28px;
+
+  margin-top: 6px;
+
+  margin-bottom: 22px;
+
 }
 
 .fq-checkbox {
+
   display: flex;
+
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: #334155;
+
+  gap: 10px;
+
   cursor: pointer;
+
+  user-select: none;
+
+  font-size: 14px;
+
+  font-weight: 500;
+
+  color: #475569;
+
 }
+
+.fq-checkbox input {
+
+  width: 18px;
+
+  height: 18px;
+
+  accent-color: #2563eb;
+
+  cursor: pointer;
+
+}
+
+/* ===========================================
+   BUTTON AREA
+=========================================== */
 
 .fq-btn-row {
+
   display: flex;
-  gap: 10px;
-  margin-top: 6px;
+
+  gap: 12px;
+
+  margin-top: 10px;
+
 }
+
+/* ===========================================
+   PRIMARY BUTTON
+=========================================== */
 
 .fq-btn {
-  padding: 10px 20px;
-  border-radius: 8px;
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-  border: none;
-  transition: background .15s, opacity .15s;
-}
 
-.fq-btn:disabled {
-  opacity: .6;
-  cursor: not-allowed;
+  border: none;
+
+  border-radius: 10px;
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: all .25s ease;
+
 }
 
 .fq-btn-primary {
-  background: #2563eb;
-  color: white;
+
+  min-width: 180px;
+
+  height: 46px;
+
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+
+  color: #fff;
+
+  box-shadow:
+    0 8px 22px rgba(37, 99, 235, .25);
+
 }
 
 .fq-btn-primary:hover:not(:disabled) {
-  background: #1d4ed8;
+
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 14px 28px rgba(37, 99, 235, .32);
+
 }
+
+.fq-btn-primary:active {
+
+  transform: scale(.98);
+
+}
+
+/* ===========================================
+   SECONDARY BUTTON
+=========================================== */
 
 .fq-btn-secondary {
-  background: white;
-  border: 1px solid #e2e8f0;
-  color: #64748b;
+
+  height: 46px;
+
+  padding: 0 22px;
+
+  background: #fff;
+
+  color: #475569;
+
+  border: 1px solid #dbe4ee;
+
 }
 
-.fq-btn-secondary:hover:not(:disabled) {
+.fq-btn-secondary:hover {
+
   background: #f8fafc;
+
+  border-color: #cbd5e1;
+
 }
+
+/* ===========================================
+   BUTTON DISABLED
+=========================================== */
+
+.fq-btn:disabled {
+
+  opacity: .6;
+
+  cursor: not-allowed;
+
+  transform: none;
+
+  box-shadow: none;
+
+}
+
+/* ===========================================
+   LOADER
+=========================================== */
 
 .fq-spinner {
-  width: 13px;
-  height: 13px;
-  border: 2px solid rgba(255, 255, 255, .4);
-  border-top-color: white;
+
+  width: 14px;
+
+  height: 14px;
+
   border-radius: 50%;
+
+  border: 2px solid rgba(255, 255, 255, .35);
+
+  border-top-color: #fff;
+
   display: inline-block;
+
+  margin-right: 8px;
+
   animation: fq-spin .7s linear infinite;
-  vertical-align: -2px;
-  margin-right: 6px;
+
 }
 
 @keyframes fq-spin {
+
   to {
+
     transform: rotate(360deg);
+
   }
+
 }
 
-/* ── List ── */
-
-.fq-list-section h3 {
-  font-size: 15px;
-  font-weight: 700;
-  color: #1e293b;
-  margin: 0 0 12px;
-}
+/*=====================================================
+                QUESTION TABLE
+======================================================*/
 
 .fq-loading,
 .fq-empty {
+
+  text-align: center;
+
+  padding: 35px;
+
   color: #64748b;
-  font-size: 13px;
+
+  font-size: 14px;
+
 }
+
+/*----------------------------------------------------*/
 
 .fq-table {
+
   width: 100%;
-  border-collapse: collapse;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
+
+  border-collapse: separate;
+
+  border-spacing: 0;
+
   overflow: hidden;
+
+  background: #fff;
+
+  border: 1px solid #edf2f7;
+
+  border-radius: 14px;
+
 }
 
-.fq-table thead th {
+/*----------------------------------------------------*/
+
+.fq-table thead {
+
   position: sticky;
+
   top: 0;
-  background: #fff;
-  z-index: 10;
+
+  z-index: 20;
+
 }
+
+.fq-table thead th{
+
+    position:sticky;
+
+    top:0;
+
+    z-index:50;
+
+    background:white;
+
+}
+
+/*----------------------------------------------------*/
 
 .fq-table th {
-  text-align: left;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #64748b;
-  text-transform: uppercase;
-  letter-spacing: .03em;
+
   background: #f8fafc;
-  padding: 10px 12px;
+
+  color: #475569;
+
+  font-size: 12px;
+
+  font-weight: 700;
+
+  text-transform: uppercase;
+
+  letter-spacing: .7px;
+
+  padding: 16px 18px;
+
   border-bottom: 1px solid #e2e8f0;
+
+  white-space: nowrap;
+
 }
+
+/*----------------------------------------------------*/
 
 .fq-table td {
-  font-size: 13px;
-  color: #1e293b;
-  padding: 10px 12px;
-  border-bottom: 1px solid #f1f5f9;
+
+  padding: 16px 18px;
+
+  font-size: 14px;
+
+  color: #334155;
+
+  border-bottom: 1px solid #eef2f7;
+
+  transition: .25s;
+
   vertical-align: middle;
+
 }
 
-.fq-table tr:last-child td {
+/*----------------------------------------------------*/
+
+.fq-table tbody tr {
+
+  transition: .25s;
+
+}
+
+.fq-table tbody tr:hover {
+
+  background: #f8fbff;
+
+}
+
+.fq-table tbody tr:hover td {
+
+  color: #0f172a;
+
+}
+
+/*----------------------------------------------------*/
+
+.fq-table tbody tr:last-child td {
+
   border-bottom: none;
+
+}
+
+/*=====================================================
+               INACTIVE ROW
+======================================================*/
+
+.fq-inactive-row {
+
+  background: #fcfcfd;
+
 }
 
 .fq-inactive-row td {
+
   color: #94a3b8;
+
 }
 
+/*=====================================================
+                 OPTIONS COLUMN
+======================================================*/
+
+.fq-table td:nth-child(4) {
+
+  max-width: 250px;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+}
+
+/*=====================================================
+               ORDER BUTTONS
+======================================================*/
+
 .fq-order-controls {
+
   display: flex;
+
   flex-direction: column;
-  gap: 2px;
+
+  gap: 6px;
+
+  align-items: center;
+
 }
 
 .fq-arrow-btn {
-  background: none;
-  border: 1px solid #e2e8f0;
-  border-radius: 4px;
-  font-size: 9px;
-  color: #64748b;
-  cursor: pointer;
-  padding: 1px 5px;
-}
 
-.fq-arrow-btn:disabled {
-  opacity: .3;
-  cursor: not-allowed;
+  width: 28px;
+
+  height: 28px;
+
+  border-radius: 8px;
+
+  border: 1px solid #dbe4ee;
+
+  background: #fff;
+
+  color: #64748b;
+
+  cursor: pointer;
+
+  transition: .25s;
+
+  font-size: 11px;
+
 }
 
 .fq-arrow-btn:hover:not(:disabled) {
-  background: #f1f5f9;
+
+  background: #2563eb;
+
+  color: #fff;
+
+  border-color: #2563eb;
+
+  transform: translateY(-1px);
+
+}
+
+.fq-arrow-btn:disabled {
+
+  opacity: .35;
+
+  cursor: not-allowed;
+
+}
+
+/*=====================================================
+               ACTIVE CHECKBOX
+======================================================*/
+
+.fq-toggle {
+
+  display: flex;
+
+  justify-content: center;
+
 }
 
 .fq-toggle input {
-  width: 16px;
-  height: 16px;
+
+  width: 18px;
+
+  height: 18px;
+
   cursor: pointer;
+
+  accent-color: #2563eb;
+
 }
 
+/*=====================================================
+                ACTION CELL
+======================================================*/
 
 .fq-action-cell {
+
   white-space: nowrap;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
 }
 
+/*=====================================================
+               ACTION BUTTONS
+======================================================*/
+
 .fq-link-btn {
-  background: none;
-  border: none;
+
+  width: 34px;
+
+  height: 34px;
+
+  border-radius: 10px;
+
+  display: flex;
+
+  justify-content: center;
+
+  align-items: center;
+
+  background: #f8fafc;
+
   color: #2563eb;
-  font-size: 12.5px;
-  font-weight: 600;
+
   cursor: pointer;
-  padding: 0;
-  margin-right: 14px;
+
+  transition: .25s;
+
+  margin: 0;
+
+  font-size: 14px;
+
 }
 
 .fq-link-btn:hover {
-  text-decoration: underline;
+
+  background: #2563eb;
+
+  color: #fff;
+
+  text-decoration: none;
+
+  transform: translateY(-2px);
+
+  box-shadow: 0 8px 20px rgba(37, 99, 235, .25);
+
 }
+
+/*----------------------------------------------------*/
 
 .fq-link-danger {
+
   color: #ef4444;
-}
-
-@media(max-width:992px){
-
-.fq-content{
-
-flex-direction:column;
 
 }
 
-.fq-left,
-.fq-right{
+.fq-link-danger:hover {
 
-width:100%;
+  background: #ef4444;
+
+  color: #fff;
+
+  box-shadow: 0 8px 20px rgba(239, 68, 68, .25);
 
 }
+
+/*=====================================================
+            NICE SCROLLBAR
+======================================================*/
+
+.fq-list-section::-webkit-scrollbar {
+
+  width: 10px;
+
+}
+
+.fq-list-section::-webkit-scrollbar-track {
+
+  background: #f1f5f9;
+
+  border-radius: 20px;
+
+}
+
+.fq-list-section::-webkit-scrollbar-thumb {
+
+  background: #cbd5e1;
+
+  border-radius: 20px;
+
+}
+
+.fq-list-section::-webkit-scrollbar-thumb:hover {
+
+  background: #94a3b8;
+
+}
+
+/*=====================================================
+            PREMIUM TRANSITIONS
+======================================================*/
+
+.fq-form,
+.fq-list-section,
+.fq-header {
+
+  transition: all .30s ease;
+
+}
+
+.fq-form:hover,
+.fq-list-section:hover {
+
+  transform: translateY(-2px);
+
+}
+
+/*=====================================================
+            TABLE HEADER SHADOW
+======================================================*/
+
+.fq-table thead {
+
+  box-shadow: 0 3px 8px rgba(15, 23, 42, .04);
+
+}
+
+/*=====================================================
+            QUESTION COLUMN
+======================================================*/
+
+.fq-table td:nth-child(2) {
+
+  font-weight: 600;
+
+  color: #0f172a;
+
+  line-height: 22px;
+
+}
+
+/*=====================================================
+            TYPE COLUMN
+======================================================*/
+
+.fq-table td:nth-child(3) {
+
+  font-weight: 600;
+
+  color: #2563eb;
+
+}
+
+/*=====================================================
+            TABLE ROW ANIMATION
+======================================================*/
+
+.fq-table tbody tr {
+
+  animation: fadeIn .35s ease;
+
+}
+
+@keyframes fadeIn {
+
+  from {
+
+    opacity: 0;
+
+    transform: translateY(6px);
+
+  }
+
+  to {
+
+    opacity: 1;
+
+    transform: none;
+
+  }
+
+}
+
+/*=====================================================
+            BUTTON RIPPLE EFFECT
+======================================================*/
+
+.fq-btn {
+
+  position: relative;
+
+  overflow: hidden;
+
+}
+
+.fq-btn::after {
+
+  content: '';
+
+  position: absolute;
+
+  left: 50%;
+
+  top: 50%;
+
+  width: 0;
+
+  height: 0;
+
+  background: rgba(255, 255, 255, .25);
+
+  border-radius: 100%;
+
+  transform: translate(-50%, -50%);
+
+  transition: .5s;
+
+}
+
+.fq-btn:active::after {
+
+  width: 300px;
+
+  height: 300px;
+
+}
+
+/*=====================================================
+            INPUT HOVER
+======================================================*/
+
+.fq-control:hover {
+
+  background: #fcfdff;
+
+}
+
+/*=====================================================
+            BETTER NUMBER INPUT
+======================================================*/
+
+input[type="number"] {
+
+  text-align: center;
+
+  font-weight: 600;
+
+}
+
+/*=====================================================
+            EMPTY STATE
+======================================================*/
+
+.fq-loading,
+.fq-empty {
+
+  padding: 50px;
+
+  font-size: 15px;
+
+  font-weight: 500;
+
+}
+
+/*=====================================================
+            RESPONSIVE
+======================================================*/
+
+@media(max-width:1200px) {
+
+  .fq-left {
+
+    width: 35%;
+
+  }
+
+  .fq-right {
+
+    width: 65%;
+
+  }
+
+}
+
+/*=====================================================*/
+
+@media(max-width:992px) {
+
+  .fq-wrapper {
+
+    padding: 15px;
+
+  }
+
+  .fq-content {
+
+    flex-direction: column;
+
+    gap: 20px;
+
+  }
+
+  .fq-left,
+  .fq-right {
+
+    width: 100%;
+
+  }
+
+  .fq-left {
+
+    position: relative;
+
+    top: 0;
+
+  }
+
+  .fq-header {
+
+    padding: 18px;
+
+  }
+
+  .fq-header h2 {
+
+    font-size: 24px;
+
+  }
+
+  .fq-list-section {
+
+    max-height: none;
+
+  }
+
+}
+
+/*=====================================================*/
+
+@media(max-width:768px) {
+
+  .fq-row-group {
+
+    flex-direction: column;
+
+    gap: 16px;
+
+  }
+
+  .fq-btn-row {
+
+    flex-direction: column;
+
+  }
+
+  .fq-btn {
+
+    width: 100%;
+
+  }
+
+  .fq-table {
+
+    display: block;
+
+    overflow-x: auto;
+
+    white-space: nowrap;
+
+  }
+
+}
+
+/*=====================================================
+            NICE SELECTION
+======================================================*/
+
+::selection {
+
+  background: #2563eb;
+
+  color: white;
+
+}
+
+/*=====================================================
+            SMOOTH SCROLL
+======================================================*/
+
+html {
+
+  scroll-behavior: smooth;
 
 }
