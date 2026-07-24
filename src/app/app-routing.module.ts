@@ -13,12 +13,13 @@ import { FeedbackQuestionComponent } from './feedback-question/feedback-question
 
 const routes: Routes = [
 
-  { path: '', redirectTo: 'userquestion', pathMatch: 'full' },
+  { path: '', redirectTo: 'Feedbackform', pathMatch: 'full' },
   { path: 'userquestion', component: UserQuestionComponent },
   { path: 'feedbackdashboard', component: FeedbackDashboardComponent },
   { path: 'userfeedback', component: UserFeedbackComponent },
   { path: 'Feedbackform/:id', component: FeedbackFormComponent },
   { path: 'Feedbackform', component: FeedbackComponent },
+  { path: 'feedback-question/:id', component: FeedbackQuestionComponent },
 
   { path: 'feedbackResponse/:id', component: FeedbackResponseComponent },
   { path: 'FeedbackPage', component: FeedbackPageComponent },

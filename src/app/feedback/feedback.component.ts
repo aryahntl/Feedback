@@ -60,15 +60,15 @@ export class FeedbackComponent implements OnInit {
   isError: boolean = false;
   isAdminUser = localStorage.getItem('IsAdminUser');
   allFeedBackDetails = [];
-  AllFeedbackDetail:any[]=[]
-  OrganizationID = 4022|| localStorage.getItem('currentOrgID') ;
+  AllFeedbackDetail: any[] = []
+  OrganizationID = 4022 || localStorage.getItem('currentOrgID');
   EmployeeList: any[] = [];
   query: any;
   isUpdate: boolean = false;
   feedbackData = this.getInitialFeedbackData();
   EmployeeName: string;
   baseUrl: string;
-  selectedEmployeeId: string = localStorage.getItem('FeedbackEmployee') ? localStorage.getItem('FeedbackEmployee') : localStorage.getItem('EmployeeID') ;
+  selectedEmployeeId: string = localStorage.getItem('FeedbackEmployee') ? localStorage.getItem('FeedbackEmployee') : localStorage.getItem('EmployeeID');
   showPosPage: boolean = false;
   globalOrg: GlobalSelectedOrg;
   showRating: boolean = false;
@@ -84,10 +84,10 @@ export class FeedbackComponent implements OnInit {
   selectedCommentHistory: any[] = [];
   dateError: string = '';
   RecordStatus = {
-    Message:''
+    Message: ''
   }
-    selectedFeedbackFromID: any;
-    feedbackFromID: any;
+  selectedFeedbackFromID: any;
+  feedbackFromID: any;
   toggleReport() {
 
     const data = this.getEmployeeRatingsWithNames(this.allFeedbackList, this.AllFeedbackDetail, this.filterReport.EmployeeID);
@@ -165,20 +165,20 @@ export class FeedbackComponent implements OnInit {
   //}
 
   onRowClick(event: any) {
-   
+
     const rowIndex = event.detail.id;
     if (rowIndex !== undefined) {
       const selectedRowData = this.dataSource[rowIndex];
-     
-      const feedbackResponse = selectedRowData.feedbackResponse;
-      this.commentHistory = JSON.parse(feedbackResponse) ;
-    
-    }
-      this.isWindowOpen = true; // Open the smart window
-      this.commentWindow.open();
-    }
 
-  
+      const feedbackResponse = selectedRowData.feedbackResponse;
+      this.commentHistory = JSON.parse(feedbackResponse);
+
+    }
+    this.isWindowOpen = true; // Open the smart window
+    this.commentWindow.open();
+  }
+
+
 
   showPreviousWorkStatus() {
     console.log('Previous status clicked');
@@ -196,23 +196,23 @@ export class FeedbackComponent implements OnInit {
     }, 2000);
   }
 
- 
 
-gotoDashboard(){
+
+  gotoDashboard() {
     this.showPosPage = false;
-     this.invitation = false;
-         this.showRating = false;
+    this.invitation = false;
+    this.showRating = false;
   }
   updateShowPosPage(value: boolean) {
     this.showPosPage = value;
     this.invitation = false;
     this.showRating = false;
-   
+
   }
 
   openFeedbackInvitation() {
     var count = this.breadcrumbService.getIndexBreadcrumbs();
-    this.api.setbreadCrumb(count+1, 'Feedback Dashboard', '/feedbackform', 1);
+    this.api.setbreadCrumb(count + 1, 'Feedback Dashboard', '/feedbackform', 1);
     count = this.breadcrumbService.getIndexBreadcrumbs();
     this.showPosPage = true;
     this.invitation = true;
@@ -249,14 +249,14 @@ gotoDashboard(){
     count = this.breadcrumbService.getIndexBreadcrumbs();
     this.router.navigate(['userquestion']);
   }
-  
+
   ngOnInit() {
 
     this.feedbackData.EmployeeID = this.selectedEmployeeId;
     this.loadDetail();
     this.orgService.currentOrg.subscribe(org => {
       if (org) {
-        this.OrganizationID = org.organizationID; 
+        this.OrganizationID = org.organizationID;
         this.employeeDropDown();
       }
     }, error => {
@@ -268,15 +268,15 @@ gotoDashboard(){
     this.getAllFeedbackResponse();
     this.getAllFeedbackForm();
     this.seperateEventDetails();
-   
+
   }
 
- 
 
-  copyLink(text,feedback) {
+
+  copyLink(text, feedback) {
     navigator.clipboard.writeText(text).then(
       () => {
-        feedback.linkCopied = true; 
+        feedback.linkCopied = true;
         setTimeout(() => {
           feedback.linkCopied = false;
         }, 2000);
@@ -305,7 +305,7 @@ gotoDashboard(){
   }
 
   private getInitialFeedbackData() {
-   
+
     return {
       EmployeeID: this.selectedEmployeeId,
       Signature: '',
@@ -318,7 +318,7 @@ gotoDashboard(){
       UpdatedByUser: localStorage.getItem(keys.updatedByUser),
       QRLink: '',
       FeedbackFormID: null,
-     
+
     };
   }
 
@@ -333,19 +333,19 @@ gotoDashboard(){
         console.error(`No employee found for EmployeeID: ${EmployeeID}`);
         reject(`No employee found for EmployeeID: ${EmployeeID}`);
       }
-    
+
     });
   }
 
-  
+
   //function for search
   filterData(data) {
-   
+
     if ((data.search.length == 0 || data.search == '' || !data.search) && this.allFeedBackDetails.length == 0) {
-     
+
       this.getFeedbackEmployeeDropDOwn();
       return;
-    } 
+    }
     this.query = "FeedbackFormID=" + Number(data.search);
     this.api.postUrlData(`FeedbackFormSelectAllByQuery?Query=${this.query}&OrderByColumns=Signature`, null).subscribe((result) => {
       this.allFeedBackDetails = result.FeedbackFormList;
@@ -359,7 +359,7 @@ gotoDashboard(){
   }
 
 
- 
+
   seperateEventDetails() {
     if (this.allFeedBackDetails.length > 0) {
       this.allFeedBackDetails.forEach(feedback => {
@@ -386,7 +386,7 @@ gotoDashboard(){
     }
   }
 
-//for adding QR link 
+  //for adding QR link 
   generateQRCode(feedback) {
     if (feedback.FeedbackFormID) {
       feedback.QRLink = `${this.baseUrl}feedbackForm/${feedback.FeedbackFormID}`
@@ -399,16 +399,18 @@ gotoDashboard(){
     }
   }
 
-  openFeedbackQuestionPage(feedback:any) {
-    this.selectedFeedbackFromID = feedback.FeedbackFormID;
-    this.feedbackFromID = feedback.FeedbackFormID;
-    this.loadFeedbackQuestion(feedback.FeedbackFormID);
-    this.smartwindow.open();
+  openFeedbackQuestionPage(feedback: any) {
+
+    this.router.navigate([
+      '/feedback-question',
+      feedback.FeedbackFormID
+    ]);
+
   }
 
   loadFeedbackQuestion(FeedbackFormID: any) {
-    
-    }
+
+  }
 
 
   //for BreadcrumbComponent
@@ -435,17 +437,17 @@ gotoDashboard(){
     })
   }
   filterReport = {
- 
-    fromDate: this.getOneMonthBeforeDate(), 
+
+    fromDate: this.getOneMonthBeforeDate(),
     toDate: new Date().toISOString().split('T')[0],
-    EmployeeID : null
-   
+    EmployeeID: null
+
   }
 
   getOneMonthBeforeDate(): string {
     const date = new Date();
-    date.setMonth(date.getMonth() - 1); 
-    return date.toISOString().split('T')[0]; 
+    date.setMonth(date.getMonth() - 1);
+    return date.toISOString().split('T')[0];
   }
 
   //Grid2Events() {
@@ -493,7 +495,7 @@ gotoDashboard(){
     AllFeedbackDetail.forEach(({ FeedbackFromID, DateAdded, Rating, FeedbackResponseID, Name, Email, UserComment, Organization, Phone }) => {
       const EmployeeID: any = feedbackMap.get(FeedbackFromID);
       if (!EmployeeID) return;
-      if (employeeID && EmployeeID !== String(employeeID)) return; 
+      if (employeeID && EmployeeID !== String(employeeID)) return;
       if (!DateAdded) return;
 
       const responseDate = new Date(DateAdded.split("T")[0]);
@@ -510,32 +512,32 @@ gotoDashboard(){
       const employeeData = employeeRatings[EmployeeID];
       employeeData[Rating]++;
       employeeData.total++;
-      employeeData.responses.push({ FeedbackResponseID, Name, Email, comment: UserComment, organisation: Organization, rating: Rating, Phone,DateAdded });
+      employeeData.responses.push({ FeedbackResponseID, Name, Email, comment: UserComment, organisation: Organization, rating: Rating, Phone, DateAdded });
     });
 
-    
+
     return employeeID ? { [employeeID]: employeeRatings[employeeID] || { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, total: 0, responses: [] } } : employeeRatings;
   }
 
-  getEmployeeRatingsWithNames(FeedbackFormList, AllFeedbackDetail,empID) {
-    
+  getEmployeeRatingsWithNames(FeedbackFormList, AllFeedbackDetail, empID) {
+
     const ratings = this.calculateEmployeeRatingCounts(FeedbackFormList, AllFeedbackDetail, empID);
-   
-  
+
+
     if (!this.AllEmployee || this.AllEmployee.length === 0) {
       console.error("AllEmployee list is empty or undefined");
       return [];
     }
 
     const employeeData = Object.keys(ratings).map(EmployeeID => {
-     
+
       const employee = this.AllEmployee.find(emp => String(emp.EmployeeID) === String(EmployeeID));
-  
+
       return {
-        fullName: employee.FullName || '' ,
+        fullName: employee.FullName || '',
         rating: ratings[EmployeeID],
         feedbackResponse: ratings[EmployeeID].responses
-       
+
       };
     });
 
@@ -543,16 +545,16 @@ gotoDashboard(){
   }
 
 
- 
 
-   resetFeedbackForm() {
+
+  resetFeedbackForm() {
     this.feedbackData = this.getInitialFeedbackData();
     const employeeID = this.selectedEmployeeId ? this.selectedEmployeeId : localStorage.getItem('EmployeeID');
 
     if (this.feedbackForm) {
       this.feedbackForm.resetForm({
         EmployeeID: employeeID,
-       
+
       });
     }
     this.isUpdate = false;
@@ -561,20 +563,20 @@ gotoDashboard(){
 
 
   EditFeedBack() {
-   
+
 
     if (
       (this.feedbackData.QRLink === '' || this.feedbackData.QRLink === null) &&
       this.feedbackData.FeedbackFormID
     ) {
       this.feedbackData.QRLink = `${this.baseUrl}feedbackForm/${this.feedbackData.FeedbackFormID}`
-      
+
     }
 
     if (this.feedbackData.eventDate || this.feedbackData.eventDetails) {
       this.feedbackData.EventDatenDetail = `${this.feedbackData.eventDetails} ${this.feedbackData.eventDate}`;
     }
-   
+
     this.api.postUrlData('FeedbackFormUpdate', JSON.stringify(this.feedbackData)).subscribe((result) => {
       if (result.FeedbackFormID > 0) {
         this.isSubmitted = true;
@@ -590,35 +592,35 @@ gotoDashboard(){
     this.isSubmitted = false;
     $('#dynamicModal').modal('show');
   }
-  
+
   closeModal(): void {
     //if (this.isSubmitted) this.isSubmitted = false;
     if (this.isError) this.isError = true;
-      this.resetFeedbackForm();
+    this.resetFeedbackForm();
     this.feedbackData.Signature = this.EmployeeName;
     $('#dynamicModal').modal('hide');
   }
 
   //function call on submit buttons
   FeedbacSubmit() {
-    
+
     this.isUpdate = false;
     const { eventDetails, eventDate } = this.feedbackData;
     if (eventDetails || eventDate) {
       this.feedbackData.EventDatenDetail = `${eventDetails || ''} ${eventDate || ''}`.trim();
     }
-    if (this.feedbackData.FeedbackFormID ==null) delete this.feedbackData.FeedbackFormID;
+    if (this.feedbackData.FeedbackFormID == null) delete this.feedbackData.FeedbackFormID;
     this.api.postUrlData('FeedbackFormInsert', JSON.stringify(this.feedbackData)).subscribe(
       (result) => {
-        if (result.FeedbackFormID >0) {
+        if (result.FeedbackFormID > 0) {
 
           if (result.FeedbackFormID && this.feedbackData.UpdatedByUser) {
             this.feedbackData.QRLink = `${this.baseUrl}feedbackForm/${result.FeedbackFormID}`
-            this.feedbackData.FeedbackFormID = result.FeedbackFormID; 
+            this.feedbackData.FeedbackFormID = result.FeedbackFormID;
             this.api.postUrlData('FeedbackFormUpdate', JSON.stringify(this.feedbackData)).subscribe((result) => {
-              if (result.FeedbackFormID >0) {
+              if (result.FeedbackFormID > 0) {
                 this.isUpdate = false;
-          
+
               }
 
             })
@@ -627,7 +629,7 @@ gotoDashboard(){
           this.getFeedbackEmployeeDropDOwn();
           this.isSubmitted = true;
           this.loadSubmit();
-          
+
         }
       },
       (error) => {
@@ -638,7 +640,7 @@ gotoDashboard(){
   }
 
   employeeDropDown() {
-    let query = "OrganizationID=" + 4022+" and IsActive=1";
+    let query = "OrganizationID=" + 4022 + " and IsActive=1";
     this.api.postUrlData(`EmployeeSelectAllByQuery?Query=${query}&OrderByColumns=FullName`, null).subscribe((result) => {
       if (result.EmployeeList) {
         this.EmployeeList = result.EmployeeList;
@@ -649,9 +651,9 @@ gotoDashboard(){
     })
   }
 
-  
+
   async getFeedbackEmployeeDropDOwn() {
-   
+
     if (this.feedbackData.EmployeeID) {
       const employeeDetails = await this.EmployeeDetails(this.feedbackData.EmployeeID);
       this.EmployeeName = employeeDetails;
@@ -660,12 +662,12 @@ gotoDashboard(){
       this.selectedEmployeeId = this.feedbackData.EmployeeID;
       this.RecordStatus.Message = '';
       if (Number(this.selectedEmployeeId) > 0) {
-       
+
         localStorage.setItem('FeedbackEmployee', this.selectedEmployeeId);
       }
       this.api.postUrlData(`FeedbackFormSelectAllByQuery?Query=${this.query}&OrderByColumns=Signature`, null).subscribe(
         async (result) => {
-          if (Array.isArray(result.FeedbackFormList) ) {
+          if (Array.isArray(result.FeedbackFormList)) {
             this.allFeedBackDetails = result.FeedbackFormList;
             this.seperateEventDetails();
             const feedbackPromises = this.allFeedBackDetails.map(async (ratingItem) => {
@@ -684,13 +686,13 @@ gotoDashboard(){
           console.error('Error fetching feedback for selected employee:', error);
         }
       );
-    } 
+    }
   }
 
 
   searchData() {
     console.log(`searching`);
-    
+
   }
 
 
@@ -707,17 +709,18 @@ gotoDashboard(){
   }
 
   DeleteSelectedFeedBackForm(feedback: any) {
-    this.api.postUrlData("FeedbackFormDelete?FeedbackFormID=" + feedback.FeedbackFormID,null)
-      .subscribe({next: (data: any) => {
-        if (data) {
-          this.getFeedbackEmployeeDropDOwn();
+    this.api.postUrlData("FeedbackFormDelete?FeedbackFormID=" + feedback.FeedbackFormID, null)
+      .subscribe({
+        next: (data: any) => {
+          if (data) {
+            this.getFeedbackEmployeeDropDOwn();
             console.log('Feedback form deleted successfully', data);
           } else {
             console.warn('Delete API returned empty response');
           }
         },
         error: (error) => {
-          this.RecordStatus.Message='System Error Occurred. Please Contact to Admininstrator!'
+          this.RecordStatus.Message = 'System Error Occurred. Please Contact to Admininstrator!'
         }
       });
   }

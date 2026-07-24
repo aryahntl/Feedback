@@ -1,11 +1,10 @@
 .fq-wrapper {
   font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-  max-width: 760px;
+  max-width: 100vw;
   margin: 0 auto;
   padding: 24px;
 
-  max-height: 550px;
-  overflow-y: auto;
+  max-height: 100vh;
   border: 1px solid #e5e7eb;
   border-radius: 10px;
 }
@@ -34,11 +33,33 @@
   margin-bottom: 16px;
 }
 
+.fq-content {
+  display: flex;
+  gap: 25px;
+  align-items: flex-start;
+}
+
+.fq-left {
+  width: 35%;
+  position: sticky;
+  top: 20px;
+}
+
+.fq-right {
+  width: 65%;
+}
+
+.fq-list-section {
+  max-height: 650px;
+  overflow-y: auto;
+}
+
 /* ── Form ── */
 
 .fq-form {
-  background: white;
+   background:#fff;
   border: 1px solid #e2e8f0;
+  box-shadow:0 10px 30px rgba(0,0,0,.08);
   border-radius: 12px;
   padding: 20px 22px;
   margin-bottom: 28px;
@@ -184,6 +205,13 @@
   overflow: hidden;
 }
 
+.fq-table thead th {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 10;
+}
+
 .fq-table th {
   text-align: left;
   font-size: 11.5px;
@@ -243,6 +271,7 @@
   cursor: pointer;
 }
 
+
 .fq-action-cell {
   white-space: nowrap;
 }
@@ -266,3 +295,19 @@
   color: #ef4444;
 }
 
+@media(max-width:992px){
+
+.fq-content{
+
+flex-direction:column;
+
+}
+
+.fq-left,
+.fq-right{
+
+width:100%;
+
+}
+
+}

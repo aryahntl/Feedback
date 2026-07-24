@@ -1,7 +1,8 @@
-import { Component, OnInit, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit} from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
+import { ActivatedRoute } from '@angular/router';
 import { Api } from '../services/api';
 
 export interface FeedbackQuestion {
@@ -22,11 +23,9 @@ export interface FeedbackQuestion {
   templateUrl: './feedback-question.component.html',
   styleUrls: ['./feedback-question.component.css']
 })
-export class FeedbackQuestionComponent implements OnInit, OnChanges {
+export class FeedbackQuestionComponent implements OnInit{
 
-  // Pass the FeedbackFormID in from the parent (route param, or a form-picker screen)
-  @Input() feedbackFromID: number;
-
+  feedbackFromID: number;
 
   questionTypes = [
     { value: 'Text', label: 'Text Answer' },
@@ -45,11 +44,18 @@ export class FeedbackQuestionComponent implements OnInit, OnChanges {
   editingId: number = null; // null = adding new, otherwise ID of question being edited
   selectedQuestion: FeedbackQuestion;
 
-  constructor(private fb: FormBuilder, private api: Api) { }
+  constructor(private fb: FormBuilder, private api: Api, private route: ActivatedRoute,) { }
 
   ngOnInit(): void {
     this.buildForm();
-    this.loadQuestions();
+
+    this.route.params.subscribe(params => {
+
+        this.feedbackFromID = Number(params.id);
+
+        this.loadQuestions();
+
+    });
 
     // Options is only required for MCQ / Dropdown — toggle validator live
     this.questionForm.get('QuestionType').valueChanges.subscribe((type: string) => {
@@ -64,16 +70,7 @@ export class FeedbackQuestionComponent implements OnInit, OnChanges {
     });
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
 
-    if (changes.feedbackFromID &&
-      changes.feedbackFromID.currentValue) {
-
-      this.loadQuestions();
-      this.cancelEdit(); // optional
-    }
-
-  }
 
   buildForm(): void {
     this.questionForm = this.fb.group({
