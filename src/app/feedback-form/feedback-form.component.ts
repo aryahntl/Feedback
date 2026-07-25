@@ -33,7 +33,7 @@ export class FeedbackFormComponent implements OnInit {
       Rating: 0,
       DateAdded: new Date(),
       DateModified: new Date(),
-      UpdatedByUser: null,
+      UpdatedByUser: 'ConnectIcon',
       eventDetails: '',
       eventDate: '',
       FeedbackFromID: Number(this.feedbackId),
@@ -85,9 +85,10 @@ export class FeedbackFormComponent implements OnInit {
   getEmpName(employeeId) {
     if (employeeId > 0) {
       this.api.postUrlData(`EmployeeSelect?EmployeeID=${employeeId}`, null).subscribe((result) => {
+        console.log(result);
         if (result) {
-          this.EmployeeName = result.EmployeeList[0].FullName;
-          this.OrganisationID = result.EmployeeList[0].OrganizationID;
+          this.EmployeeName = result.FullName;
+          this.OrganisationID = result.OrganizationID;
         }
       });
     } else {
@@ -98,7 +99,7 @@ export class FeedbackFormComponent implements OnInit {
   }
 
   getAllFeedBackDetails() {
-    this.api.postUrlData('FeedbackFormSelectAll', null).subscribe((result) => {
+    this.api.postUrlData(`FeedbackFormSelectAllByQuery?Query=FeedbackFormID=${Number(this.responsedata.FeedbackFromID)}&OrderByColumns=FeedbackFormID`, null).subscribe((result) => {
       if (result.FeedbackFormList.length > 0) {
         this.AllFeedbackForm = result.FeedbackFormList;
         const exists = result.FeedbackFormList.some(res => {

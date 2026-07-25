@@ -12,7 +12,7 @@
       <div class="row ">
         <div class="col-12  text-md-start">
           <span class="text-display">
-            Submit Response for &nbsp;
+            Submit Feedback for &nbsp;
             <strong>{{EmployeeName}}</strong>&nbsp;
             regarding &nbsp;
             <strong>{{responsedata.eventDetails}}</strong> &nbsp; on &nbsp; <strong> {{responsedata.eventDate}}</strong>
@@ -26,7 +26,27 @@
 
   <div class="feedback-form">
     <div *ngIf="isError">
-      <p class="text-danger text-center">Url is Invalid please check it once</p>
+      <div class="error-card">
+
+        <div class="error-icon">
+
+          <i class="fa fa-exclamation-circle"></i>
+
+        </div>
+
+        <h4>
+
+          Invalid Feedback Link
+
+        </h4>
+
+        <p>
+
+          The feedback link is invalid or has expired.
+
+        </p>
+
+      </div>
     </div>
 
     <div class="success-checkmark m-auto" *ngIf="isSubmitted && !isError">
@@ -37,20 +57,37 @@
         <div class="icon-fix"></div>
 
       </div>
-      <h5 class="text-success text-center mt-3">Thanks for Submitting Feedback</h5>
+      <h3 class="success-title text-success text-center mt-3">
+
+        Thank You!
+
+      </h3>
+ 
+      <p class="success-subtitle text-center">
+
+        Your feedback has been submitted successfully.
+
+      </p>
     </div>
     <form *ngIf="!isSubmitted && !isError" #feedbackResponseForm="ngForm"
       (ngSubmit)="saveResponse(feedbackResponseForm.value)">
       <div class="form-group">
-        <!--<label for="Rating">Rating </label>-->
-        <app-star-rating name="Rating" [(ngModel)]="responsedata.Rating" [isFixed]="false" [fontSize]="34"
-          #Rating="ngModel" required>
+        <div class="rating-card">
+
+          <h5>How was your experience?</h5>
+
+          <p>Your feedback helps us improve our service.</p>
+          <!--<label for="Rating">Rating </label>-->
+          <app-star-rating name="Rating" [(ngModel)]="responsedata.Rating" [isFixed]="false" [fontSize]="34"
+            #Rating="ngModel" required>
 
 
-        </app-star-rating>
-        <div *ngIf="Rating.invalid && Rating.touched" class="error text-danger">
-          Rating is required.
+          </app-star-rating>
+          <div *ngIf="Rating.invalid && Rating.touched" class="error text-danger">
+            Rating is required.
+          </div>
         </div>
+
 
       </div>
 
@@ -102,9 +139,16 @@
 
 
 
-      <div class="form-group justify-content-center ">
-        <!--<button type="button" (click)="resetFormData()" class="btn btn-danger">Cancel</button>-->
-        <button type="submit" class="btn btn-primary" [disabled]="feedbackResponseForm.invalid">Submit</button>
+      <div class="submit-section">
+
+        <button type="submit" class="submit-btn" [disabled]="feedbackResponseForm.invalid">
+
+          <span>Submit Feedback</span>
+
+          <i class="fa fa-paper-plane ml-2"></i>
+
+        </button>
+
       </div>
     </form>
 
