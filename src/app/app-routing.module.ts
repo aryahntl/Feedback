@@ -19,12 +19,12 @@ const routes: Routes = [
   { path: 'userfeedback', component: UserFeedbackComponent },
   { path: 'feedbackForm/:id', component: FeedbackFormComponent },
   { path: 'feedbackform', component: FeedbackComponent },
-  { path: 'feedback-question/:id', component: FeedbackQuestionComponent },
+  { path: 'customfeedbackquestion/:id', component: FeedbackQuestionComponent },
 
   { path: 'feedbackResponse/:id', component: FeedbackResponseComponent },
   { path: 'FeedbackPage', component: FeedbackPageComponent },
   { path: 'FeedbackReport', component: FeedbackReportComponent },
-  { path: 'FeedbackQuestion', component: FeedbackQuestionComponent }
+  { path: 'customfeedbackquestion', component: FeedbackQuestionComponent }
 
 
 

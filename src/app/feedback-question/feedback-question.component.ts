@@ -1,4 +1,4 @@
-import { Component, OnInit} from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
@@ -23,7 +23,7 @@ export interface FeedbackQuestion {
   templateUrl: './feedback-question.component.html',
   styleUrls: ['./feedback-question.component.css']
 })
-export class FeedbackQuestionComponent implements OnInit{
+export class FeedbackQuestionComponent implements OnInit {
 
   feedbackFromID: number;
 
@@ -39,6 +39,7 @@ export class FeedbackQuestionComponent implements OnInit{
   loading = false;
   saving = false;
   errorMsg = '';
+  FeedBackFormDetails: any = {};
 
   questionForm: FormGroup;
   editingId: number = null; // null = adding new, otherwise ID of question being edited
@@ -47,15 +48,19 @@ export class FeedbackQuestionComponent implements OnInit{
   constructor(private fb: FormBuilder, private api: Api, private route: ActivatedRoute,) { }
 
   ngOnInit(): void {
+
     this.buildForm();
 
     this.route.params.subscribe(params => {
 
-        this.feedbackFromID = Number(params.id);
+      this.feedbackFromID = Number(params.id);
+      
+      this.getFeedbackformDetails();
 
-        this.loadQuestions();
+      this.loadQuestions();
 
     });
+
 
     // Options is only required for MCQ / Dropdown — toggle validator live
     this.questionForm.get('QuestionType').valueChanges.subscribe((type: string) => {
@@ -70,6 +75,14 @@ export class FeedbackQuestionComponent implements OnInit{
     });
   }
 
+
+  getFeedbackformDetails() {
+    this.api.postUrlData(`FeedbackFormSelectAllByQuery?Query=FeedbackFormID=${this.feedbackFromID}&OrderByColumns=Signature`,null
+    ).subscribe((res: any) => {
+      console.log(res.FeedbackFormList[0]);
+      this.FeedBackFormDetails = res.FeedbackFormList[0];
+    });
+  }
 
 
   buildForm(): void {
@@ -182,7 +195,7 @@ export class FeedbackQuestionComponent implements OnInit{
       );
     } else {
       // ── Insert new question ──
-      var InsertPayload = { ...payload, DateAdded: new Date()};
+      var InsertPayload = { ...payload, DateAdded: new Date() };
       this.api.postUrlData("FeedbackQuestionInsert", JSON.stringify(InsertPayload)).subscribe(
         () => {
           this.saving = false;

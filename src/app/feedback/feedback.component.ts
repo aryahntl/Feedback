@@ -411,7 +411,7 @@ export class FeedbackComponent implements OnInit {
   openFeedbackQuestionPage(feedback: any) {
 
     this.router.navigate([
-      '/feedback-question',
+      '/customfeedbackquestion',
       feedback.FeedbackFormID
     ]);
 

@@ -1,9 +1,79 @@
 <div class="fq-wrapper">
 
-  <div class="fq-header">
-    <h2>Feedback Questions</h2>
-    <p class="fq-subtext">Manage the questions shown to users filling out this feedback form.</p>
+  <div class="fq-header" *ngIf="FeedBackFormDetails">
+
+    <div class="fq-header-top">
+
+      <div class="fq-title">
+
+        <div class="fq-icon">
+          <i class="fas fa-clipboard-list"></i>
+        </div>
+
+        <div>
+
+          <span class="fq-page-title">
+            Feedback Questions
+          </span>
+
+          <h2>
+            {{FeedBackFormDetails.EventDatenDetail}}
+          </h2>
+
+          <p class="fq-subtext">
+            Manage the questions shown to users filling out this feedback form.
+          </p>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="fq-divider"></div>
+
+    <div class="fq-info">
+
+      <div class="fq-info-card">
+
+        <div class="fq-info-icon employee">
+          <i class="fas fa-user"></i>
+        </div>
+
+        <div>
+
+          <span>Employee</span>
+
+          <strong>
+            {{ FeedBackFormDetails.Signature}}
+          </strong>
+
+        </div>
+
+      </div>
+
+      <div class="fq-info-card">
+
+        <div class="fq-info-icon calendar">
+          <i class="far fa-calendar-alt"></i>
+        </div>
+
+        <div>
+
+          <span>Created On</span>
+
+          <strong>
+            {{FeedBackFormDetails.DateAdded | date:'dd-MMM-yyyy'}}
+          </strong>
+
+        </div>
+
+      </div>
+
+    </div>
+
   </div>
+
 
   <p class="fq-error" *ngIf="errorMsg">{{ errorMsg }}</p>
 
@@ -93,7 +163,7 @@
               <th style="width:60px;">Order</th>
               <th>Question</th>
               <th style="width:110px;">Type</th>
-              <th > value</th>
+              <th> value</th>
               <th style="width:70px;">Required</th>
               <th style="width:70px;">Active</th>
               <th style="width:150px;">Actions</th>
