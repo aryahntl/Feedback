@@ -2,8 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Api } from '../services/api';
+import { BreadcrumbService } from '../breadcrum/breadcrumbService';
 
 export interface FeedbackQuestion {
   FeedbackQuestionID: number;
@@ -45,7 +46,7 @@ export class FeedbackQuestionComponent implements OnInit {
   editingId: number = null; // null = adding new, otherwise ID of question being edited
   selectedQuestion: FeedbackQuestion;
 
-  constructor(private fb: FormBuilder, private api: Api, private route: ActivatedRoute,) { }
+  constructor(private fb: FormBuilder, private api: Api, private route: ActivatedRoute, private router: Router, private breadcrumbService: BreadcrumbService) { }
 
   ngOnInit(): void {
 
@@ -54,7 +55,16 @@ export class FeedbackQuestionComponent implements OnInit {
     this.route.params.subscribe(params => {
 
       this.feedbackFromID = Number(params.id);
-      
+
+      const count = this.breadcrumbService.getIndexBreadcrumbs();
+
+      this.api.setbreadCrumb(
+        count + 1,
+        'Feedback Invitation',
+        'feedbackform',
+        this.feedbackFromID
+      );
+
       this.getFeedbackformDetails();
 
       this.loadQuestions();
@@ -77,7 +87,7 @@ export class FeedbackQuestionComponent implements OnInit {
 
 
   getFeedbackformDetails() {
-    this.api.postUrlData(`FeedbackFormSelectAllByQuery?Query=FeedbackFormID=${this.feedbackFromID}&OrderByColumns=Signature`,null
+    this.api.postUrlData(`FeedbackFormSelectAllByQuery?Query=FeedbackFormID=${this.feedbackFromID}&OrderByColumns=Signature`, null
     ).subscribe((res: any) => {
       console.log(res.FeedbackFormList[0]);
       this.FeedBackFormDetails = res.FeedbackFormList[0];

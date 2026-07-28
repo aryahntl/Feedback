@@ -55,14 +55,14 @@ export class FeedbackComponent implements OnInit {
   @ViewChild('commentWindow', { read: WindowComponent, static: false }) commentWindow!: WindowComponent;
   @ViewChild('window', { read: WindowComponent, static: false }) smartwindow!: WindowComponent;
 
-  @ViewChild(NgxMasonryComponent, { static: false })  masonry: NgxMasonryComponent;
+  @ViewChild(NgxMasonryComponent, { static: false }) masonry: NgxMasonryComponent;
 
   public masonryOptions: NgxMasonryOptions = {
     transitionDuration: '0.3s',
     gutter: 20,
     fitWidth: true
   };
-  
+
   textBelowQRCode: string = '';
   isSubmitted: boolean = false;
   isError: boolean = false;
@@ -212,19 +212,30 @@ export class FeedbackComponent implements OnInit {
     this.showRating = false;
   }
   updateShowPosPage(value: boolean) {
-    this.showPosPage = value;
+
+    this.showPosPage = false;
     this.invitation = false;
     this.showRating = false;
 
   }
-
   openFeedbackInvitation() {
-    var count = this.breadcrumbService.getIndexBreadcrumbs();
-    this.api.setbreadCrumb(count + 1, 'Feedback Dashboard', '/feedbackform', 1);
-    count = this.breadcrumbService.getIndexBreadcrumbs();
+
+    let count = this.breadcrumbService.getIndexBreadcrumbs();
+
+    // Add Dashboard only once
+    if (count === 0) {
+      this.api.setbreadCrumb(
+        1,
+        'Feedback Dashboard',
+        'feedbackform',
+        1
+      );
+      count = this.breadcrumbService.getIndexBreadcrumbs();
+    }
+
     this.showPosPage = true;
     this.invitation = true;
-
+    this.showRating = false;
   }
 
   openSummaryReport() {
@@ -270,6 +281,15 @@ export class FeedbackComponent implements OnInit {
     }, error => {
       console.error('Error in subscription:', error);
     });
+
+    const nav = history.state;
+
+    if (nav && nav.from === 'FeedbackInvitation') {
+
+      this.showPosPage = true;
+      this.invitation = true;
+      this.showRating = false;
+    }
   }
 
 
@@ -410,11 +430,14 @@ export class FeedbackComponent implements OnInit {
 
   openFeedbackQuestionPage(feedback: any) {
 
-    this.router.navigate([
-      '/customfeedbackquestion',
-      feedback.FeedbackFormID
-    ]);
-
+    this.router.navigate(
+      ['/customfeedbackquestion', feedback.FeedbackFormID],
+      {
+        state: {
+          from: 'FeedbackInvitation'
+        }
+      }
+    );
   }
 
   loadFeedbackQuestion(FeedbackFormID: any) {
