@@ -89,7 +89,7 @@ export class FeedbackQuestionComponent implements OnInit {
   getFeedbackformDetails() {
     this.api.postUrlData(`FeedbackFormSelectAllByQuery?Query=FeedbackFormID=${this.feedbackFromID}&OrderByColumns=Signature`, null
     ).subscribe((res: any) => {
-      console.log(res.FeedbackFormList[0]);
+      // console.log(res.FeedbackFormList[0]);
       this.FeedBackFormDetails = res.FeedbackFormList[0];
     });
   }
@@ -117,12 +117,10 @@ export class FeedbackQuestionComponent implements OnInit {
 
     const query = 'FeedbackFormID=' + encodeURIComponent(this.feedbackFromID);
 
-    this.api.postUrlData(`FeedbackQuestionSelectAllByQuery?Query=${query}&OrderByColumns=IsActive`, null).subscribe(
+    this.api.postUrlData(`FeedbackQuestionSelectAllByQuery?Query=${query}&OrderByColumns=FeedbackQuestionID desc`, null).subscribe(
       (res) => {
-        const list: FeedbackQuestion[] = res.FeedbackQuestionList || res || [];
-        this.questions = list
-          .slice()
-          .sort((a, b) => (a.DisplayOrder || 0) - (b.DisplayOrder || 0));
+        this.questions = res.FeedbackQuestionList || [];
+        
         this.loading = false;
       },
       (err) => {
