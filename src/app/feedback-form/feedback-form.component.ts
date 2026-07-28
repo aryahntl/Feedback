@@ -77,17 +77,17 @@ export class FeedbackFormComponent implements OnInit {
 
       this.responsedata.FeedbackFromID = this.feedbackId;
     });
-    console.log("feedbackId =", this.feedbackId);
-    console.log("FeedbackFromID =", this.responsedata.FeedbackFromID);
+    // console.log("feedbackId =", this.feedbackId);
+    // console.log("FeedbackFromID =", this.responsedata.FeedbackFromID);
     this.getAllFeedBackDetails();
 
   }
   getEmpName(employeeId) {
     if (employeeId > 0) {
       this.api.postUrlData(`EmployeeSelect?EmployeeID=${employeeId}`, null).subscribe((result) => {
-        console.log(result);
+        // console.log(result);
         if (result) {
-          this.EmployeeName = result.FullName;
+          this.EmployeeName = result.EmployeeList[0].FullName;
           this.OrganisationID = result.OrganizationID;
         }
       });
@@ -103,7 +103,7 @@ export class FeedbackFormComponent implements OnInit {
       if (result.FeedbackFormList.length > 0) {
         this.AllFeedbackForm = result.FeedbackFormList;
         const exists = result.FeedbackFormList.some(res => {
-          console.log(res.FeedbackFormID, this.responsedata.FeedbackFromID);
+          // console.log(res.FeedbackFormID, this.responsedata.FeedbackFromID);
           return res.FeedbackFormID == Number(this.responsedata.FeedbackFromID);
         });
         if (!exists) {
@@ -117,8 +117,8 @@ export class FeedbackFormComponent implements OnInit {
         this.isError = true;
         console.log('FeedbackResponseList is empty or not available.');
       }
-      console.log(result.FeedbackFormList);
-      console.log(this.responsedata.FeedbackFromID);
+      // console.log(result.FeedbackFormList);
+      // console.log(this.responsedata.FeedbackFromID);
     });
 
   }
