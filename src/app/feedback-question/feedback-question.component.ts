@@ -56,15 +56,6 @@ export class FeedbackQuestionComponent implements OnInit {
 
       this.feedbackFromID = Number(params.id);
 
-      const count = this.breadcrumbService.getIndexBreadcrumbs();
-
-      this.api.setbreadCrumb(
-        count + 1,
-        'Feedback Invitation',
-        'feedbackform',
-        this.feedbackFromID
-      );
-
       this.getFeedbackformDetails();
 
       this.loadQuestions();

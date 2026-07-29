@@ -128,13 +128,13 @@ export class Api {
     return this.httpClient.get(this.baseURL + "CommonMappingKeyData", { params });
   }
 
-  setbreadCrumb(Indexlevel: any, clabel: any, clink: any, ckeyId: any): any {
+  setbreadCrumb(Indexlevel: any, clabel: any, clink: any, ckeyId: any, cactionType: any = 'route'): any {
     var breadArr = []
     breadArr = this.breadcrumbService.getBreadcrumbs();
     var itemFound = breadArr.length > 0 ? breadArr.filter(ad => ad.label == clabel).length : 0;
     //lets ensure that the item is not exiss in the breadcrum already.. add only if Zero
     if (itemFound == 0) {
-      breadArr.push({ 'Indexlevel': Indexlevel, 'label': clabel, 'link': clink, 'keyId': ckeyId });
+      breadArr.push({ 'Indexlevel': Indexlevel, 'label': clabel, 'link': clink, 'keyId': ckeyId, 'actionType': cactionType });
       this.breadcrumbService.setBreadcrumbs(breadArr);
     }
   }

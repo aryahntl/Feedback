@@ -1,37 +1,3 @@
-/*
- * Author: Priyanshu Kumar
- * Created Date: 17 Jan 2025
- * Modified Date: [25 Feb 2025]
- *
- * Purpose:
- * - This module creates  for take feedbacks for specific event via QR code or link which is simply available on Feedback invitation List,
- *   
- *
- * Description:
- * - WE can also check the feedback summary Report and Feedback Details it means what feedback is given by which Person and we can also find
- *   the total Rating given to the particular Employee
- *
- * Usage:
- * - Call `getFeedbackEmployeeDropDOwn()` to get Employee Data according to Organsation .
- * - Use `getAllFeedbackForm()  and getAllFeedbackResponse()` to get All the feedback Form and Feedback Details list.
- * - Use `getEmployeeRatingsWithNames()` to get rating count as well as employee Name.
- * - "toggleReport()" is used to set the data into the smart grid template
- *
-
-
- * Dependencies:
- * - Requires a database connection for retrieving feedback list, employee Data.
- 
- *
- * Version History:
- * - Version 1.0 - Initial release (23 Jan 2025)
-
- */
-
-
-
-
-
 import { Component, Inject, OnInit, ViewChild, AfterViewInit } from '@angular/core';
 import { Api, keys } from '../services/api';
 import { BreadcrumbService } from '../breadcrum/breadcrumbService';
@@ -282,14 +248,19 @@ export class FeedbackComponent implements OnInit {
       console.error('Error in subscription:', error);
     });
 
-    const nav = history.state;
-
-    if (nav && nav.from === 'FeedbackInvitation') {
-
+    this.breadcrumbService.registerCustomAction('FeedbackQuestion', () => {
+      this.employeeDropDown();
       this.showPosPage = true;
       this.invitation = true;
       this.showRating = false;
-    }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.breadcrumbService.unregisterCustomAction('FeedbackQuestion');
+    this.showPosPage = true;
+    this.invitation = true;
+    this.showRating = false;
   }
 
 
@@ -429,15 +400,12 @@ export class FeedbackComponent implements OnInit {
   }
 
   openFeedbackQuestionPage(feedback: any) {
+    var count = this.breadcrumbService.getIndexBreadcrumbs();
+    this.api.setbreadCrumb(count + 1, 'Feedback Invitation', '/feedbackform', 'FeedbackQuestion', 'custom');
+    count = this.breadcrumbService.getIndexBreadcrumbs();
 
     this.router.navigate(
-      ['/customfeedbackquestion', feedback.FeedbackFormID],
-      {
-        state: {
-          from: 'FeedbackInvitation'
-        }
-      }
-    );
+      ['/customfeedbackquestion', feedback.FeedbackFormID]);
   }
 
   loadFeedbackQuestion(FeedbackFormID: any) {
