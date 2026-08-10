@@ -48,20 +48,21 @@ export class FeedbackQuestionComponent implements OnInit {
 
   constructor(private fb: FormBuilder, private api: Api, private route: ActivatedRoute, private router: Router, private breadcrumbService: BreadcrumbService) { }
 
+  // Source: feedback-question.component.ts
   ngOnInit(): void {
 
     this.buildForm();
 
     this.route.params.subscribe(params => {
-
       this.feedbackFromID = Number(params.id);
-
       this.getFeedbackformDetails();
-
       this.loadQuestions();
-
     });
 
+    // ✅ Register action: Navigate back to /feedbackform with view=invitation query param
+    this.breadcrumbService.registerCustomAction('FeedbackQuestion', () => {
+      this.router.navigate(['/feedbackform'], { queryParams: { view: 'invitation' } });
+    });
 
     // Options is only required for MCQ / Dropdown — toggle validator live
     this.questionForm.get('QuestionType').valueChanges.subscribe((type: string) => {
@@ -74,6 +75,11 @@ export class FeedbackQuestionComponent implements OnInit {
       }
       optionsControl.updateValueAndValidity();
     });
+  }
+
+  ngOnDestroy(): void {
+    // Unregister action when leaving the question page
+    this.breadcrumbService.unregisterCustomAction('FeedbackQuestion');
   }
 
 
@@ -108,10 +114,9 @@ export class FeedbackQuestionComponent implements OnInit {
 
     const query = 'FeedbackFormID=' + encodeURIComponent(this.feedbackFromID);
 
-    this.api.postUrlData(`FeedbackQuestionSelectAllByQuery?Query=${query}&OrderByColumns=FeedbackQuestionID desc`, null).subscribe(
+    this.api.postUrlData(`FeedbackQuestionSelectAllByQuery?Query=${query}&OrderByColumns=DisplayOrder ,FeedbackFormID asc`, null).subscribe(
       (res) => {
         this.questions = res.FeedbackQuestionList || [];
-        
         this.loading = false;
       },
       (err) => {
@@ -169,12 +174,11 @@ export class FeedbackQuestionComponent implements OnInit {
       IsRequired: formValue.IsRequired,
       DisplayOrder: formValue.DisplayOrder,
       IsActive: formValue.IsActive,
-      UpdatedByUser: 'Admin' // replace with logged-in user's name
+      UpdatedByUser: 'Admin'
 
     };
 
     if (this.editingId) {
-      // ── Update existing question ──
       const updatePayload = {
         FeedbackQuestionID: this.editingId,
         ...payload, DateAdded: this.selectedQuestion.DateAdded,
@@ -193,7 +197,6 @@ export class FeedbackQuestionComponent implements OnInit {
         }
       );
     } else {
-      // ── Insert new question ──
       var InsertPayload = { ...payload, DateAdded: new Date() };
       this.api.postUrlData("FeedbackQuestionInsert", JSON.stringify(InsertPayload)).subscribe(
         () => {
@@ -226,7 +229,7 @@ export class FeedbackQuestionComponent implements OnInit {
     );
   }
 
-  // Quick toggle for IsActive directly from the list, without opening the edit form
+
   toggleActive(q: FeedbackQuestion): void {
     const payload = { ...q, IsActive: !q.IsActive, UpdatedByUser: 'Admin' };
     this.api.postUrlData("FeedbackQuestionUpdate", JSON.stringify(payload)).subscribe(
@@ -239,30 +242,52 @@ export class FeedbackQuestionComponent implements OnInit {
   }
 
   moveUp(index: number): void {
-    if (index === 0) { return; }
+    if (index <= 0 || index >= this.questions.length) {
+      return;
+    }
     this.swapOrder(index, index - 1);
   }
 
   moveDown(index: number): void {
-    if (index === this.questions.length - 1) { return; }
+    if (index < 0 || index >= this.questions.length - 1) {
+      return;
+    }
     this.swapOrder(index, index + 1);
   }
 
   private swapOrder(indexA: number, indexB: number): void {
+    const temp = this.questions[indexA];
+    this.questions[indexA] = this.questions[indexB];
+    this.questions[indexB] = temp;
+
+    const displayOrderA = this.questions[indexA].DisplayOrder;
+    const displayOrderB = this.questions[indexB].DisplayOrder;
+
+    if (displayOrderA === displayOrderB) {
+      this.questions[indexA].DisplayOrder = indexA + 1;
+      this.questions[indexB].DisplayOrder = indexB + 1;
+    } else {
+      this.questions[indexA].DisplayOrder = displayOrderB;
+      this.questions[indexB].DisplayOrder = displayOrderA;
+    }
+
+
+    this.questions = [...this.questions];
+
     const qA = this.questions[indexA];
     const qB = this.questions[indexB];
-    const tempOrder = qA.DisplayOrder;
-    qA.DisplayOrder = qB.DisplayOrder;
-    qB.DisplayOrder = tempOrder;
 
-    [qA, qB].forEach(q => {
-      const payload = { ...q, UpdatedByUser: 'Admin' };
-      this.api.postUrlData("FeedbackQuestionUpdate", JSON.stringify(payload)).subscribe(
-        () => { },
-        (err) => console.log('Reorder error:', err)
-      );
-    });
+    const payloadA = { ...qA, UpdatedByUser: 'Admin' };
+    const payloadB = { ...qB, UpdatedByUser: 'Admin' };
 
-    this.questions.sort((a, b) => (a.DisplayOrder || 0) - (b.DisplayOrder || 0));
+    this.api.postUrlData("FeedbackQuestionUpdate", JSON.stringify(payloadA)).subscribe(
+      () => { },
+      (err) => console.log('Reorder error A:', err)
+    );
+
+    this.api.postUrlData("FeedbackQuestionUpdate", JSON.stringify(payloadB)).subscribe(
+      () => { },
+      (err) => console.log('Reorder error B:', err)
+    );
   }
 }

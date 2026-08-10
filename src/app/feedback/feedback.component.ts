@@ -125,7 +125,13 @@ export class FeedbackComponent implements OnInit {
     { label: 'Total', dataField: 'total', dataType: 'number' }
   ];
 
-  constructor(private api: Api, @Inject('BASE_URL') baseUrl: string, private orgService: OrganizationService, private breadcrumbService: BreadcrumbService, private router: Router) {
+  constructor(private api: Api,
+    @Inject('BASE_URL') baseUrl: string,
+    private orgService: OrganizationService,
+    private breadcrumbService: BreadcrumbService,
+    private router: Router,
+    private route: ActivatedRoute
+  ) {
     this.baseUrl = baseUrl;
     this.orgService.currentOrg.subscribe(org => this.globalOrg = org);
   }
@@ -185,10 +191,8 @@ export class FeedbackComponent implements OnInit {
 
   }
   openFeedbackInvitation() {
-
     let count = this.breadcrumbService.getIndexBreadcrumbs();
 
-    // Add Dashboard only once
     if (count === 0) {
       this.api.setbreadCrumb(
         1,
@@ -199,6 +203,7 @@ export class FeedbackComponent implements OnInit {
       count = this.breadcrumbService.getIndexBreadcrumbs();
     }
 
+    // ✅ Force visibility flags
     this.showPosPage = true;
     this.invitation = true;
     this.showRating = false;
@@ -237,8 +242,16 @@ export class FeedbackComponent implements OnInit {
 
   ngOnInit() {
 
+    // ✅ Listen for query parameter when arriving at /feedbackform?view=invitation
+    this.route.queryParams.subscribe(params => {
+      if (params['view'] === 'invitation') {
+        this.openFeedbackInvitation();
+      }
+    });
+
     this.feedbackData.EmployeeID = this.selectedEmployeeId;
     this.loadDetail();
+
     this.orgService.currentOrg.subscribe(org => {
       if (org) {
         this.OrganizationID = org.organizationID;
@@ -248,6 +261,7 @@ export class FeedbackComponent implements OnInit {
       console.error('Error in subscription:', error);
     });
 
+    // ✅ Also ensure custom action opens invitation view if triggered locally
     this.breadcrumbService.registerCustomAction('FeedbackQuestion', () => {
       this.employeeDropDown();
       this.showPosPage = true;
@@ -399,13 +413,21 @@ export class FeedbackComponent implements OnInit {
     }
   }
 
+  // Source: feedback.component.ts
   openFeedbackQuestionPage(feedback: any) {
     var count = this.breadcrumbService.getIndexBreadcrumbs();
-    this.api.setbreadCrumb(count + 1, 'Feedback Invitation', '/feedbackform', 'FeedbackQuestion', 'custom');
+
+    this.api.setbreadCrumb(
+      count + 1,
+      'Feedback Invitation',
+      'feedbackform',
+      'FeedbackQuestion',
+      'custom'
+    );
+
     count = this.breadcrumbService.getIndexBreadcrumbs();
 
-    this.router.navigate(
-      ['/customfeedbackquestion', feedback.FeedbackFormID]);
+    this.router.navigate(['/customfeedbackquestion', feedback.FeedbackFormID]);
   }
 
   loadFeedbackQuestion(FeedbackFormID: any) {

@@ -13,7 +13,6 @@ declare var $: any;
 export class FeedbackResponseComponent implements OnInit {
   @ViewChild("grid", { read: GridComponent, static: false }) grid!: GridComponent;
   @ViewChild('feedbackResponseForm', { static: false }) feedbackResponseForm: any;
-
   feedbackId: string;
   //productRating: number = 3;
   feedBackList: any[] = [];
