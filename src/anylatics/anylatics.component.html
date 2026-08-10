@@ -1,0 +1,77 @@
+<div class="row">
+  <div class="col-md-12">
+    <app-breadcrum></app-breadcrum>
+  </div>
+</div>
+
+<!-- Header Section with Styled Radio Buttons -->
+<!--<div class="d-flex flex-column bg-light p-3">
+  <div class="d-flex align-items-center justify-content-start">
+    <div class="report-selection">
+      <label *ngFor="let report of reports"
+             class="radio-label d-inline-flex align-items-center justify-content-center"
+             [ngClass]="{ active: selectedReport === report.key }">
+        <input type="radio"
+               name="report"
+               [value]="report.key"
+               [(ngModel)]="selectedReport"
+               (change)="openReport(report.key)" />
+        <div class="radio-button-content">
+          <span>{{ report.label }}</span>
+        </div>
+      </label>
+    </div>
+  </div>
+</div>-->
+
+<ng-template #reportSelect>
+  <select class="form-control report-select"
+          style="width:auto; min-width:150px; margin-right:8px;"
+          [(ngModel)]="selectedReport"
+          (change)="openReport(selectedReport)">
+    <option *ngFor="let report of reports" [value]="report.key">
+      {{ report.label }}
+    </option>
+  </select>
+</ng-template>
+
+<div class="main-content p-1">
+  <div class="c-body">
+
+    <!-- Ticket Summary has its own toolbar row; the selector is projected
+         into it (via ng-content) so both sit on the same line, matching
+         the screenshot. -->
+    <app-employee-ticket-summary *ngIf="selectedReport === 'employeeTicketSummary'">
+      <ng-container *ngTemplateOutlet="reportSelect"></ng-container>
+    </app-employee-ticket-summary>
+
+    <app-custom-weekly-pending-report *ngIf="selectedReport === 'weeklyPendingReport'">
+      <ng-container *ngTemplateOutlet="reportSelect"></ng-container>
+    </app-custom-weekly-pending-report>
+    <!-- The remaining report components don't expose a toolbar slot yet,
+         so the selector sits directly above them instead. -->
+    <div *ngIf="selectedReport !== 'employeeTicketSummary' && selectedReport !== 'weeklyPendingReport'"
+         class="d-flex align-items-center mb-2">
+      <ng-container *ngTemplateOutlet="reportSelect"></ng-container>
+    </div>
+
+    <div *ngIf="selectedReport === 'Agent'">
+      <app-agent-report-card></app-agent-report-card>
+    </div>
+    <div *ngIf="selectedReport === 'Tcreation'">
+      <app-ticket-creation-report></app-ticket-creation-report>
+    </div>
+    <div *ngIf="selectedReport === 'supportOV'">
+      <app-support-overview></app-support-overview>
+    </div>
+    <div *ngIf="selectedReport === 'unresolve'">
+      <app-unresolve-ticket></app-unresolve-ticket>
+    </div>
+    <div *ngIf="selectedReport === 'backlog'">
+      <app-sla-report [isBacklog]="true" [isSLA]="false"></app-sla-report>
+    </div>
+    <div *ngIf="selectedReport === 'slaReport'">
+      <app-sla-report [isBacklog]="false" [isSLA]="true"></app-sla-report>
+    </div>
+  </div>
+</div>
