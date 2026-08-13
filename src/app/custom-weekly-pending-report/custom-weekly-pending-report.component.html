@@ -1,0 +1,499 @@
+<div class="weekly-report-container">
+
+  <!-- ==========================================================
+       FILTER HEADER
+       ========================================================== -->
+
+  <div class="filter-panel">
+
+    <!--
+      ng-content is kept because your original component
+      already had it. It allows parent content to be projected.
+    -->
+    <ng-content></ng-content>
+
+
+    <!-- ========================================================
+         USER ROLE FILTER
+         ======================================================== -->
+
+    <select [(ngModel)]="selectedUserRoleID" (change)="loadAllSupportAgents(selectedUserRoleID)" class="filter-select">
+
+      <option [ngValue]="-1">
+        All User Roles
+      </option>
+
+      <option *ngFor="let user of UserRoleNameList" [ngValue]="user.UserRoleID">
+
+        {{ user.Name }}
+
+      </option>
+
+    </select>
+
+
+    <!-- ========================================================
+         EMPLOYEE SEARCH DROPDOWN
+         ======================================================== -->
+
+    <div class="employee-dropdown-wrapper" (clickOutside)="closeEmployeeDropdown()">
+
+
+      <!-- ======================================================
+           EMPLOYEE SEARCH INPUT
+           ====================================================== -->
+
+      <input type="text" [value]="getEmployeeDropdownLabel()" (focus)="openEmployeeDropdown()"
+        (input)="onEmployeeSearchInput($event.target.value)" placeholder="Search employee..."
+        class="employee-search-input" />
+
+
+      <!-- ======================================================
+           EMPLOYEE OPTIONS
+           ====================================================== -->
+
+      <div *ngIf="isEmployeeDropdownOpen" class="employee-dropdown-menu">
+
+
+        <!-- ====================================================
+             ALL EMPLOYEES
+             ==================================================== -->
+
+        <div class="employee-option" [class.selected]="selectedEmployeeID === -1" (click)="selectEmployee(-1)">
+
+          All Employees
+
+        </div>
+
+
+        <!-- ====================================================
+             EMPLOYEE LIST
+             ==================================================== -->
+
+        <div *ngFor="let emp of filteredEmployeeOptions" class="employee-option"
+          [class.selected]="selectedEmployeeID === emp.EmployeeID" (click)="selectEmployee(emp.EmployeeID)">
+
+          {{ emp.FullName }}
+
+        </div>
+
+
+        <!-- ====================================================
+             NO EMPLOYEE FOUND
+             ==================================================== -->
+
+        <div *ngIf="filteredEmployeeOptions.length === 0" class="no-employees">
+
+          No employees found
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- ========================================================
+         FROM DATE
+         ======================================================== -->
+
+    <div class="date-filter">
+
+      <label>
+        From
+      </label>
+
+      <input type="date" [(ngModel)]="fromDate" class="form-control" />
+
+    </div>
+
+
+    <!-- ========================================================
+         TO DATE
+         ======================================================== -->
+
+    <div class="date-filter">
+
+      <label>
+        To
+      </label>
+
+      <input type="date" [(ngModel)]="toDate" class="form-control" />
+
+    </div>
+
+
+    <!-- ========================================================
+         SHOW REPORT BUTTON
+         ======================================================== -->
+
+    <button type="button" class="btn btn-primary show-report-button" [disabled]="
+        !fromDate ||
+        !toDate ||
+        isLoading
+      " (click)="FillWeekplyPendingReportTable()">
+
+      <span *ngIf="!isLoading">
+        Show Report
+      </span>
+
+      <span *ngIf="isLoading">
+        Loading...
+      </span>
+
+    </button>
+
+
+    <!-- ========================================================
+         DATE ERROR
+         ======================================================== -->
+
+    <span *ngIf="dateRangeError" class="date-error">
+
+      {{ dateRangeError }}
+
+    </span>
+
+  </div>
+
+
+  <!-- ==========================================================
+       API / ORGANIZATION ERROR
+       ========================================================== -->
+
+  <div *ngIf="errorMsg" class="report-error">
+
+    {{ errorMsg }}
+
+  </div>
+
+
+  <!-- ==========================================================
+       REPORT CARD
+       ========================================================== -->
+
+  <div class="report-panel">
+
+
+    <!-- ========================================================
+         LOADING
+         ======================================================== -->
+
+    <div *ngIf="isLoading" class="report-state">
+
+      <div class="loading-spinner"></div>
+
+      <span>
+        Loading report...
+      </span>
+
+    </div>
+
+
+    <!-- ========================================================
+         INITIAL STATE
+         ======================================================== -->
+
+    <div *ngIf="
+        !isLoading &&
+        !hasLoaded
+      " class="report-state">
+
+      <span>
+        Select a date range and click
+        <strong>Show Report</strong>
+        to view pending tickets.
+      </span>
+
+    </div>
+
+
+    <!-- ========================================================
+         REPORT CONTENT
+         ======================================================== -->
+
+    <ng-container *ngIf="
+        !isLoading &&
+        hasLoaded
+      ">
+
+
+      <!-- ======================================================
+           REPORT TABLE
+           ====================================================== -->
+
+      <div class="table-wrapper" *ngIf="
+          weekilyPendigReportData.length > 0;
+          else noData
+        ">
+
+        <table class="pending-report-table">
+
+
+          <!-- ==================================================
+               TABLE HEADER
+               ================================================== -->
+          <thead>
+
+            <tr>
+
+              <th>
+                S.No.
+              </th>
+
+              <th (click)="sortTable('EmployeeName')" class="sortable-header">
+
+                Employee Name
+
+                <span class="sort-icon">
+                  {{ getSortIcon('EmployeeName') }}
+                </span>
+
+              </th>
+
+              <th (click)="sortTable('Subject')" class="sortable-header">
+
+                Subject
+
+                <span class="sort-icon">
+                  {{ getSortIcon('Subject') }}
+                </span>
+
+              </th>
+
+              <th (click)="sortTable('FromStatus')" class="sortable-header">
+
+                From Status
+
+                <span class="sort-icon">
+                  {{ getSortIcon('FromStatus') }}
+                </span>
+
+              </th>
+
+              <th (click)="sortTable('TicketStatus')" class="sortable-header">
+
+                Current Status
+
+                <span class="sort-icon">
+                  {{ getSortIcon('TicketStatus') }}
+                </span>
+
+              </th>
+
+              <th (click)="sortTable('TicketCreatedDate')" class="sortable-header">
+
+                Ticket Created Date
+
+                <span class="sort-icon">
+                  {{ getSortIcon('TicketCreatedDate') }}
+                </span>
+
+              </th>
+
+              <th (click)="sortTable('LastWorkingDate')" class="sortable-header">
+
+                Last Update Date
+
+                <span class="sort-icon">
+                  {{ getSortIcon('LastWorkingDate') }}
+                </span>
+
+              </th>
+
+              <th (click)="sortTable('DelayedDays')" class="sortable-header">
+
+                Delayed Days
+
+                <span class="sort-icon">
+                  {{ getSortIcon('DelayedDays') }}
+                </span>
+
+              </th>
+
+            </tr>
+
+          </thead>
+
+
+          <!-- ==================================================
+               TABLE BODY
+               ================================================== -->
+
+          <tbody>
+
+            <tr *ngFor="
+                let row of weekilyPendigReportData;
+                let i = index" (click)="openTicketResponse(row)" class="clickable-ticket-row">
+
+              <td>
+                {{ i + 1 }}
+              </td>
+
+
+              <!-- ==============================================
+                   EMPLOYEE
+                   ============================================== -->
+
+              <td>
+                {{ row.EmployeeName }}
+              </td>
+
+
+              <!-- ==============================================
+                   SUBJECT
+                   ============================================== -->
+
+              <td class="subject-cell">
+
+                {{ row.Subject }}
+
+              </td>
+
+
+              <!-- ==============================================
+                   FROM STATUS
+                   ============================================== -->
+              <td>
+
+                <span class="status-badge">
+
+                  {{ row.FromStatus }}
+
+                </span>
+
+              </td>
+
+              <td>
+
+                <span class="status-badge">
+
+                  {{ row.TicketStatus }}
+
+                </span>
+
+              </td>
+
+
+              <!-- ==============================================
+                   TICKET CREATED DATE
+                   ============================================== -->
+
+              <td>
+
+                <ng-container *ngIf="
+                    row.TicketCreatedDate;
+                    else noCreatedDate
+                  ">
+
+                  {{
+                  row.TicketCreatedDate
+                  | date:'dd-MM-yyyy'
+                  }}
+
+                </ng-container>
+
+
+                <ng-template #noCreatedDate>
+
+                  <span class="no-date">
+                    —
+                  </span>
+
+                </ng-template>
+
+              </td>
+
+
+              <!-- ==============================================
+                   LAST MODIFIED DATE
+                   ============================================== -->
+
+              <td>
+
+                <ng-container *ngIf="
+                    row.LastWorkingDate;
+                    else noWorkingDate
+                  ">
+
+                  {{
+                  row.LastWorkingDate
+                  | date:'dd-MM-yyyy'
+                  }}
+
+                </ng-container>
+
+
+                <ng-template #noWorkingDate>
+
+                  <span class="no-date">
+                    —
+                  </span>
+
+                </ng-template>
+
+              </td>
+
+
+              <!-- ==============================================
+                   DELAYED DAYS
+                   ============================================== -->
+
+              <td>
+
+                <span class="delayed-days" [ngClass]="
+                    getDelayedClass(
+                      row.DelayedDays
+                    )
+                  ">
+
+                  {{ row.DelayedDays || 0 }}
+
+                </span>
+
+              </td>
+
+
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <!-- ======================================================
+           NO DATA
+           ====================================================== -->
+
+      <ng-template #noData>
+
+        <div class="report-state">
+
+          <span>
+            No pending tickets found.
+          </span>
+
+        </div>
+
+      </ng-template>
+
+    </ng-container>
+
+  </div>
+
+</div>
+
+<smart-window #ticketResponseWindow [opened]="false" [label]="'Ticket Response'" style="
+    width: 90vw;
+    height: 85vh;
+  ">
+
+  <app-ticket-response [TicketResponseDetailData]="selectedTicketArray" [ticketResponseSection]="true"
+    [selectedTicketArray]="selectedTicketArray" [priorityOptions]="priorityOptions" [statusOption]="statusOption"
+    [typeOption]="typeOption" [EmployeeNameList]="EmployeeNameList" [loggedInUser]="loggedInUser"
+    [smartwindow]="ticketResponseWindow">
+  </app-ticket-response>
+
+</smart-window>

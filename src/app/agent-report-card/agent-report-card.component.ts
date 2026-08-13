@@ -38,7 +38,8 @@ export class AgentReportCardComponent implements OnInit {
   }*/
 
   FillTicketCard() {
-    let query = "OrganizationID=" + localStorage.getItem('currentOrgID');
+    // let query = "OrganizationID=" + localStorage.getItem('currentOrgID') ;
+    let query = "OrganizationID=" + 4022 + "&OrderByColumns=Name" ;
     this.api.postUrlData("TicketSelectAllByQuery?Query=" + query, null).subscribe((data: any) => {
       this.TicketArray = data.TicketList;
 

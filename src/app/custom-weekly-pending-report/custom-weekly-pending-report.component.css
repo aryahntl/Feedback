@@ -1,0 +1,408 @@
+/* ============================================================
+   MAIN CONTAINER
+   ============================================================ */
+
+.weekly-report-container {
+  background: #f8fafc;
+  min-height: 100%;
+  padding: 7px 10px;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+
+/* ============================================================
+   FILTER PANEL
+   ============================================================ */
+
+.filter-panel {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 14px 20px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07);
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  margin-bottom: 20px;
+}
+
+
+/* ============================================================
+   SELECT
+   ============================================================ */
+
+.filter-select {
+  padding: 7px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+
+  font-size: 13px;
+  min-width: 180px;
+
+  color: #334155;
+  background: #ffffff;
+
+  outline: none;
+}
+
+
+/* ============================================================
+   EMPLOYEE DROPDOWN
+   ============================================================ */
+
+.employee-dropdown-wrapper {
+  position: relative;
+  min-width: 200px;
+}
+
+
+.employee-search-input {
+  padding: 7px 12px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+
+  font-size: 13px;
+
+  width: 100%;
+
+  color: #334155;
+  background: #ffffff;
+
+  outline: none;
+  box-sizing: border-box;
+}
+
+
+.employee-search-input:focus {
+  border-color: #94a3b8;
+}
+
+
+.employee-dropdown-menu {
+  position: absolute;
+
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+
+  z-index: 1000;
+
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+
+.employee-option {
+  padding: 8px 12px;
+
+  font-size: 13px;
+
+  cursor: pointer;
+
+  color: #334155;
+
+  transition: background 0.15s ease;
+}
+
+
+.employee-option:hover {
+  background: #f8fafc;
+}
+
+
+.employee-option.selected {
+  background: #eef2ff;
+}
+
+
+.no-employees {
+  padding: 10px 12px;
+
+  font-size: 12px;
+
+  color: #94a3b8;
+
+  text-align: center;
+}
+
+
+/* ============================================================
+   DATE FILTER
+   ============================================================ */
+
+.date-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+
+.date-filter label {
+  font-size: 13px;
+
+  color: #475569;
+
+  margin: 0;
+
+  white-space: nowrap;
+}
+
+
+.date-filter .form-control {
+  width: auto;
+  min-width: 150px;
+}
+
+
+/* ============================================================
+   BUTTON
+   ============================================================ */
+
+.show-report-button {
+  white-space: nowrap;
+}
+
+
+/* ============================================================
+   ERRORS
+   ============================================================ */
+
+.date-error {
+  color: #dc2626;
+
+  font-size: 12px;
+}
+
+
+.report-error {
+  background: #fef2f2;
+
+  border: 1px solid #fecaca;
+
+  color: #b91c1c;
+
+  padding: 10px 14px;
+
+  border-radius: 8px;
+
+  margin-bottom: 12px;
+
+  font-size: 13px;
+}
+
+
+/* ============================================================
+   REPORT PANEL
+   ============================================================ */
+
+.report-panel {
+  background: #ffffff;
+
+  border-radius: 12px;
+
+  padding: 16px 20px;
+
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.07);
+}
+
+
+/* ============================================================
+   REPORT STATES
+   ============================================================ */
+
+.report-state {
+  text-align: center;
+
+  padding: 40px;
+
+  color: #94a3b8;
+
+  font-size: 13px;
+}
+
+
+/* ============================================================
+   TABLE
+   ============================================================ */
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+
+.pending-report-table {
+  width: 100%;
+
+  border-collapse: collapse;
+
+  font-size: 13px;
+}
+
+
+.pending-report-table thead tr {
+  background: #f1f5f9;
+
+  text-align: left;
+}
+
+
+.pending-report-table th {
+  padding: 10px 12px;
+
+  border-bottom: 2px solid #e2e8f0;
+
+  white-space: nowrap;
+
+  font-weight: 600;
+
+  color: #334155;
+}
+
+
+.pending-report-table td {
+  padding: 9px 12px;
+
+  border-bottom: 1px solid #eef2f6;
+
+  color: #475569;
+
+  white-space: nowrap;
+}
+
+
+.pending-report-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+
+.subject-cell {
+  max-width: 350px;
+
+  white-space: normal !important;
+
+  line-height: 1.4;
+}
+
+
+/* ============================================================
+   STATUS
+   ============================================================ */
+
+.status-badge {
+  background: #fef3c7;
+
+  color: #92400e;
+
+  padding: 2px 8px;
+
+  border-radius: 10px;
+
+  font-size: 12px;
+
+  display: inline-block;
+}
+
+
+/* ============================================================
+   DELAYED DAYS
+   ============================================================ */
+
+.delayed-days {
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  min-width: 28px;
+
+  padding: 2px 7px;
+
+  border-radius: 10px;
+
+  font-size: 12px;
+
+  font-weight: 600;
+}
+
+
+.delay-normal {
+  background: #f1f5f9;
+
+  color: #475569;
+}
+
+
+.delay-warning {
+  background: #fef3c7;
+
+  color: #92400e;
+}
+
+
+.delay-critical {
+  background: #fee2e2;
+
+  color: #b91c1c;
+}
+
+.clickable-ticket-row {
+  cursor: pointer;
+}
+
+.clickable-ticket-row:hover {
+  background-color: #f5f9ff;
+}
+
+.sortable-header {
+  cursor: pointer;
+  user-select: none;
+}
+
+.sortable-header:hover {
+  background: #f1f5f9;
+}
+
+.sort-icon {
+  margin-left: 6px;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+/* ============================================================
+   LOADING
+   ============================================================ */
+
+.loading-spinner {
+  width: 18px;
+  height: 18px;
+
+  border: 2px solid #e2e8f0;
+
+  border-top-color: #64748b;
+
+  border-radius: 50%;
+
+  animation: report-spinner 0.7s linear infinite;
+
+  margin: 0 auto 10px;
+}
+
+
+@keyframes report-spinner {
+
+  to {
+    transform: rotate(360deg);
+  }
+
+}

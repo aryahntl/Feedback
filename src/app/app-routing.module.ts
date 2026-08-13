@@ -10,9 +10,14 @@ import { FeedbackResponseComponent } from './feedback-response/feedback-response
 import { FeedbackReportComponent } from './feedback-report/feedback-report.component';
 import { FeedbackComponent } from './feedback/feedback.component';
 import { FeedbackQuestionComponent } from './feedback-question/feedback-question.component';
+import { TicketResponseComponent } from './ticket-response/ticket-response.component';
+import { AgentReportCardComponent } from './agent-report-card/agent-report-card.component';
+import { AnylaticsComponent } from './anylatics/anylatics.component';
+import { CustomWeeklyPendingReportComponent } from './custom-weekly-pending-report/custom-weekly-pending-report.component';
+
 
 const routes: Routes = [
-  { path: '', redirectTo: 'feedbackform', pathMatch: 'full' },
+  { path: '', redirectTo: 'anylatics', pathMatch: 'full' },
   { path: 'userquestion', component: UserQuestionComponent },
   { path: 'feedbackdashboard', component: FeedbackDashboardComponent },
   { path: 'userfeedback', component: UserFeedbackComponent },
@@ -29,7 +34,12 @@ const routes: Routes = [
   { path: 'feedbackResponse/:id', component: FeedbackResponseComponent },
   { path: 'FeedbackPage', component: FeedbackPageComponent },
   { path: 'FeedbackReport', component: FeedbackReportComponent },
-  { path: 'customfeedbackquestion', component: FeedbackQuestionComponent }
+  { path: 'customfeedbackquestion', component: FeedbackQuestionComponent },
+  { path: 'ticket', component: TicketResponseComponent },
+{ path: 'anylatics', component: AnylaticsComponent },
+{ path: 'agent-report-card', component: AgentReportCardComponent },
+{ path: 'custom-weekly-pending-report', component: CustomWeeklyPendingReportComponent }
+
 ];
 
 @NgModule({

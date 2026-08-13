@@ -62,7 +62,7 @@ export class Api {
   //  });
   //}
 
-  sendEmail(fromEmail: string, emailTo: string, subject: string, body: string, ccEmail?: string, fileUrl?: string): Observable<any> {
+  sendEmail(fromEmail: string, emailTo: string, subject: string, body: string, ccEmail?: string, fileUrl?: string,emailMessageID?: String): Observable<any> {
     const url = `${this.baseURL}SendEmail`;
 
     const emailData = {
@@ -71,7 +71,8 @@ export class Api {
       Subject: subject,
       Body: body,
       CcAddress: ccEmail || '', // Optional CC Emails (empty if not provided)
-      FileUrl: fileUrl || ''    // Optional File Attachment
+      FileUrl: fileUrl || '',    // Optional File Attachment
+       EmailMessageID: emailMessageID
     };
 
     return this.httpClient.post(url, emailData, {

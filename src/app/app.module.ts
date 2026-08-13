@@ -1,12 +1,13 @@
 import { BrowserModule } from '@angular/platform-browser';
-import { NgModule } from '@angular/core';
+import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { HttpClientModule } from '@angular/common/http';
 import { AppRoutingModule } from './app-routing.module';
-import { FormsModule,ReactiveFormsModule  } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgxQRCodeModule } from 'ngx-qrcode2';
 import { GridModule } from 'smart-webcomponents-angular/grid';
 import { WindowModule } from 'smart-webcomponents-angular/window';
 import { NgxMasonryModule } from 'ngx-masonry';
+import { DatePipe } from '@angular/common';
 
 import { environment } from '../environments/environment';
 import { ModalsComponent } from './modals/modals.component';
@@ -23,6 +24,11 @@ import { FeedbackPageComponent } from './feedback-page/feedback-page.component';
 import { StarRatingComponent } from './star-rating/star-rating.component';
 import { FeedbackComponent } from './feedback/feedback.component';
 import { FeedbackQuestionComponent } from './feedback-question/feedback-question.component';
+import { TicketResponseComponent } from './ticket-response/ticket-response.component';
+import { AgentReportCardComponent } from './agent-report-card/agent-report-card.component';
+import { AnylaticsComponent } from './anylatics/anylatics.component';
+import { CustomWeeklyPendingReportComponent } from './custom-weekly-pending-report/custom-weekly-pending-report.component';
+
 
 @NgModule({
   declarations: [
@@ -38,7 +44,11 @@ import { FeedbackQuestionComponent } from './feedback-question/feedback-question
     StarRatingComponent,
     FeedbackComponent,
     FeedbackQuestionComponent,
-    ModalsComponent
+    ModalsComponent,
+    TicketResponseComponent,
+    AgentReportCardComponent,
+    AnylaticsComponent,
+    CustomWeeklyPendingReportComponent
   ],
   imports: [
     BrowserModule,
@@ -52,10 +62,14 @@ import { FeedbackQuestionComponent } from './feedback-question/feedback-question
     NgxMasonryModule
   ],
   providers: [
+    DatePipe,
     {
       provide: 'BASE_URL',
       useValue: environment.apiUrl
     }
+  ],
+  schemas: [
+    CUSTOM_ELEMENTS_SCHEMA
   ],
   bootstrap: [AppComponent]
 })

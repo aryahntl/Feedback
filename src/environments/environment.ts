@@ -5,8 +5,8 @@
 export const environment = {
   production: false,
   // apiUrl: 'https://nu.vedantaerpserver.com/'
-  // apiUrl: 'https://capsai.vedantaerpserver.com/'
-   apiUrl: 'http://localhost:5267/'
+  apiUrl: 'https://app.capsai.cloud/'
+  //  apiUrl: 'http://localhost:5267/'
 };
 
 /*
