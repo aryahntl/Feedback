@@ -11,10 +11,6 @@ import {
 } from '../services/organization.service';
 
 
-// ============================================================
-// INTERFACES
-// ============================================================
-
 interface Employee {
   EmployeeID: number;
   FullName: string;
@@ -51,22 +47,12 @@ interface WeeklyPendingReport {
   DelayedDays: number;
 }
 
-
-// ============================================================
-// TICKET DETAIL RESULT
-// ============================================================
-
 interface TicketDetailResult {
   ticketID: number;
   ticketStatus: string;
   lastWorkingDate: any;
   closedDate: any;
 }
-
-
-// ============================================================
-// COMPONENT
-// ============================================================
 
 @Component({
   selector: 'app-custom-weekly-pending-report',
@@ -86,9 +72,6 @@ export class CustomWeeklyPendingReportComponent
 
   sortColumn: string = '';
   sortDirection: 'asc' | 'desc' = 'desc';
-  // ============================================================
-  // REPORT STATE
-  // ============================================================
 
   hasLoaded: boolean = false;
 
@@ -104,28 +87,13 @@ export class CustomWeeklyPendingReportComponent
 
   errorMsg: string = '';
 
-
-  // ============================================================
-  // ORGANIZATION
-  // ============================================================
-
   globalOrg: GlobalSelectedOrg = null;
 
   private organizationSubscription: Subscription;
 
-
-  // ============================================================
-  // USER ROLE
-  // ============================================================
-
   selectedUserRoleID: number = -1;
 
   UserRoleNameList: UserRole[] = [];
-
-
-  // ============================================================
-  // EMPLOYEE
-  // ============================================================
 
   EmployeeNameList: Employee[] = [];
 
@@ -139,19 +107,9 @@ export class CustomWeeklyPendingReportComponent
 
   filteredEmployeeOptions: Employee[] = [];
 
-
-  // ============================================================
-  // LOGGED-IN USER
-  // ============================================================
-
   loggedInUser: string = '';
 
   loggedInEmployeeID: number = null;
-
-
-  // ============================================================
-  // CONSTRUCTOR
-  // ============================================================
 
   constructor(
     private api: Api,
@@ -160,19 +118,7 @@ export class CustomWeeklyPendingReportComponent
   ) {
   }
 
-
-  // ============================================================
-  // INITIALIZATION
-  // ============================================================
-
   ngOnInit(): void {
-
-    // ----------------------------------------------------------
-    // DEFAULT DATE RANGE
-    //
-    // From = 14 days before today
-    // To   = today
-    // ----------------------------------------------------------
 
     const today = new Date();
 
@@ -188,32 +134,15 @@ export class CustomWeeklyPendingReportComponent
     this.toDate =
       this.toDateInputFormat(today);
 
-
-    // ----------------------------------------------------------
-    // LOGGED-IN USER
-    // ----------------------------------------------------------
-
     this.loadLoggedInUser();
 
     this.UserRoleData();
-
-
-    // ----------------------------------------------------------
-    // ORGANIZATION SUBSCRIPTION
-    //
-    // OrganizationService already initializes its
-    // GlobalSelectedOrg from localStorage.
-    // ----------------------------------------------------------
 
     this.organizationSubscription =
       this.OrgService.currentOrg.subscribe(
         (organization: GlobalSelectedOrg) => {
 
           this.globalOrg = organization;
-
-          // ----------------------------------------------------
-          // Load roles whenever organization is available.
-          // ----------------------------------------------------
 
           if (
             this.globalOrg &&
@@ -238,11 +167,6 @@ export class CustomWeeklyPendingReportComponent
       );
   }
 
-
-  // ============================================================
-  // DESTROY
-  // ============================================================
-
   ngOnDestroy(): void {
 
     if (this.organizationSubscription) {
@@ -251,10 +175,6 @@ export class CustomWeeklyPendingReportComponent
 
   }
 
-
-  // ============================================================
-  // LOGGED-IN USER
-  // ============================================================
   private loadLoggedInUser(): void {
 
     try {
@@ -279,11 +199,6 @@ export class CustomWeeklyPendingReportComponent
 
   }
 
-
-  // ============================================================
-  // DATE INPUT FORMAT
-  // ============================================================
-
   private toDateInputFormat(date: Date): string {
 
     const yyyy =
@@ -302,25 +217,6 @@ export class CustomWeeklyPendingReportComponent
     return `${yyyy}-${mm}-${dd}`;
   }
 
-
-  // ============================================================
-  // NEXT DATE
-  //
-  // Example:
-  //
-  // ToDate = 2026-08-13
-  //
-  // NextDate = 2026-08-14
-  //
-  // Query:
-  //
-  // DateAdded >= '2026-08-01'
-  // AND
-  // DateAdded < '2026-08-14'
-  //
-  // This includes the COMPLETE To Date.
-  // ============================================================
-
   private getNextDate(dateString: string): string {
 
     const date =
@@ -334,11 +230,6 @@ export class CustomWeeklyPendingReportComponent
 
     return this.toDateInputFormat(date);
   }
-
-
-  // ============================================================
-  // ORGANIZATION ID
-  //
 
   private getOrganizationID(): number | null {
     return 4022; // LOCAL TESTING
@@ -370,20 +261,10 @@ export class CustomWeeklyPendingReportComponent
   //   return organizationID;
   // }
 
-
-  // ============================================================
-  // USER ROLE API
-  // ============================================================
-
   UserRoleData(): void {
 
     const organizationID =
       this.getOrganizationID();
-
-
-    // ----------------------------------------------------------
-    // Organization is not available
-    // ----------------------------------------------------------
 
     if (!organizationID) {
 
@@ -397,23 +278,7 @@ export class CustomWeeklyPendingReportComponent
       return;
     }
 
-
-    // ----------------------------------------------------------
-    // Clear previous error
-    // ----------------------------------------------------------
-
     this.errorMsg = '';
-
-
-    // ----------------------------------------------------------
-    // IMPORTANT:
-    //
-    // Temporary development:
-    // OrganizationID = 4022
-    //
-    // Production:
-    // OrganizationID comes from OrganizationService/localStorage.
-    // ----------------------------------------------------------
 
     const queryOrganizationID =
       organizationID;
@@ -432,13 +297,6 @@ export class CustomWeeklyPendingReportComponent
             data.UserRoleList
             ? data.UserRoleList
             : [];
-
-
-        // ------------------------------------------------------
-        // After roles are loaded, load support agents.
-        //
-        // This avoids duplicate API calls.
-        // ------------------------------------------------------
 
         this.loadAllSupportAgents(
           this.selectedUserRoleID
@@ -464,23 +322,12 @@ export class CustomWeeklyPendingReportComponent
     );
   }
 
-
-
-  // ============================================================
-  // LOAD SUPPORT AGENTS
-  // ============================================================
-
   loadAllSupportAgents(
     selectedUserRoleID: number
   ): void {
 
     const organizationID =
       this.getOrganizationID();
-
-
-    // ----------------------------------------------------------
-    // Organization validation
-    // ----------------------------------------------------------
 
     if (!organizationID) {
 
@@ -490,23 +337,10 @@ export class CustomWeeklyPendingReportComponent
       return;
     }
 
-
-    // ----------------------------------------------------------
-    // Build employee query
-    //
-    // Production:
-    // OrganizationID comes from selected organization.
-    // ----------------------------------------------------------
-
     let query =
       `OrganizationID=${organizationID}` +
       ` and IsSupportAgent=1` +
       ` and IsActive=1`;
-
-
-    // ----------------------------------------------------------
-    // Role filter
-    // ----------------------------------------------------------
 
     if (
       selectedUserRoleID !== -1 &&
@@ -518,11 +352,6 @@ export class CustomWeeklyPendingReportComponent
         ` and UserRoleID=${selectedUserRoleID}`;
 
     }
-
-
-    // ----------------------------------------------------------
-    // Encode query before putting it into URL
-    // ----------------------------------------------------------
 
     const encodedQuery =
       encodeURIComponent(query);
@@ -541,11 +370,6 @@ export class CustomWeeklyPendingReportComponent
             ? data.EmployeeList
             : [];
 
-
-        // ------------------------------------------------------
-        // Sort employees by name
-        // ------------------------------------------------------
-
         this.EmployeeNameList =
           employees.sort(
             (a: Employee, b: Employee) =>
@@ -557,11 +381,6 @@ export class CustomWeeklyPendingReportComponent
 
         this.FilteredEmployeeList =
           [...this.EmployeeNameList];
-
-
-        // ------------------------------------------------------
-        // Reset employee search dropdown
-        // ------------------------------------------------------
 
         this.filteredEmployeeOptions =
           [...this.EmployeeNameList];
@@ -587,12 +406,6 @@ export class CustomWeeklyPendingReportComponent
     );
   }
 
-
-
-  // ============================================================
-  // EMPLOYEE DROPDOWN
-  // ============================================================
-
   openEmployeeDropdown(): void {
 
     this.isEmployeeDropdownOpen = true;
@@ -608,11 +421,6 @@ export class CustomWeeklyPendingReportComponent
     this.isEmployeeDropdownOpen = false;
 
   }
-
-
-  // ============================================================
-  // EMPLOYEE SEARCH
-  // ============================================================
 
   onEmployeeSearchInput(
     term: string
@@ -646,11 +454,6 @@ export class CustomWeeklyPendingReportComponent
 
   }
 
-
-  // ============================================================
-  // SELECT EMPLOYEE
-  // ============================================================
-
   selectEmployee(
     employeeID: number
   ): void {
@@ -664,11 +467,6 @@ export class CustomWeeklyPendingReportComponent
     this.employeeSearchText = '';
 
   }
-
-
-  // ============================================================
-  // EMPLOYEE DROPDOWN LABEL
-  // ============================================================
 
   getEmployeeDropdownLabel(): string {
 
@@ -699,15 +497,7 @@ export class CustomWeeklyPendingReportComponent
       : 'All Employees';
   }
 
-  // ============================================================
-  // LOAD WEEKLY PENDING REPORT
-  // ============================================================
-
   FillWeekplyPendingReportTable(): void {
-
-    // ----------------------------------------------------------
-    // RESET STATE
-    // ----------------------------------------------------------
 
     this.dateRangeError = '';
 
@@ -718,11 +508,6 @@ export class CustomWeeklyPendingReportComponent
     this.isLoading = false;
 
     this.weekilyPendigReportData = [];
-
-
-    // ----------------------------------------------------------
-    // ORGANIZATION
-    // ----------------------------------------------------------
 
     const organizationID =
       this.getOrganizationID();
@@ -736,11 +521,6 @@ export class CustomWeeklyPendingReportComponent
       return;
 
     }
-
-
-    // ----------------------------------------------------------
-    // DATE VALIDATION
-    // ----------------------------------------------------------
 
     if (
       !this.fromDate ||
@@ -775,56 +555,26 @@ export class CustomWeeklyPendingReportComponent
 
     }
 
-
-    // ----------------------------------------------------------
-    // START LOADING
-    // ----------------------------------------------------------
-
     this.isLoading = true;
 
     this.hasLoaded = false;
 
-
-    // ==========================================================
-    // NEXT DATE
-    // ==========================================================
-
     const nextDate =
       this.getNextDate(this.toDate);
-
-
-    // ==========================================================
-    // BASE QUERY
-    // ==========================================================
 
     let query =
       `OrganizationID=${organizationID}` +
       ` and DateAdded >= '${this.fromDate}'` +
       ` and DateAdded < '${nextDate}'`;
 
-
-    // ==========================================================
-    // EMPLOYEE FILTER
-    // ==========================================================
-
     if (
       this.selectedEmployeeID !== -1
     ) {
-
-      // --------------------------------------------------------
-      // SPECIFIC EMPLOYEE
-      // --------------------------------------------------------
 
       query +=
         ` AND EmployeeID=${this.selectedEmployeeID}`;
 
     } else {
-
-      // --------------------------------------------------------
-      // ALL EMPLOYEES
-      //
-      // Use only the loaded active support agents.
-      // --------------------------------------------------------
 
       const employeeIDs =
         this.EmployeeNameList
@@ -836,13 +586,6 @@ export class CustomWeeklyPendingReportComponent
             (id: number) =>
               id > 0
           );
-
-
-      // --------------------------------------------------------
-      // NEVER CREATE:
-      //
-      // EmployeeID IN ()
-      // --------------------------------------------------------
 
       if (
         employeeIDs.length === 0
@@ -864,11 +607,6 @@ export class CustomWeeklyPendingReportComponent
 
     }
 
-
-    // ==========================================================
-    // API QUERY
-    // ==========================================================
-
     const encodedQuery =
       encodeURIComponent(query);
 
@@ -878,19 +616,10 @@ export class CustomWeeklyPendingReportComponent
       `?Query=${encodedQuery}` +
       `&OrderByColumns=TicketCreatedDate desc`;
 
-
-    // ==========================================================
-    // WEEKLY REPORT API
-    // ==========================================================
-
     this.api.postUrlData(
       apiUrl,
       null
     ).subscribe(
-
-      // ========================================================
-      // REPORT SUCCESS
-      // ========================================================
 
       (data: any) => {
 
@@ -899,11 +628,6 @@ export class CustomWeeklyPendingReportComponent
             data.WeeklyPendingReportList
             ? data.WeeklyPendingReportList
             : [];
-
-
-        // ------------------------------------------------------
-        // EMPTY RESULT
-        // ------------------------------------------------------
 
         if (
           reportRows.length === 0
@@ -918,11 +642,6 @@ export class CustomWeeklyPendingReportComponent
           return;
 
         }
-
-
-        // ------------------------------------------------------
-        // NORMALIZE REPORT DATA
-        // ------------------------------------------------------
 
         this.weekilyPendigReportData =
           reportRows.map(
@@ -954,18 +673,9 @@ export class CustomWeeklyPendingReportComponent
             }
           );
 
-
-        // ------------------------------------------------------
-        // LOAD DETAILS FOR EVERY TICKET
-        // ------------------------------------------------------
-
         this.loadAllTicketDetails();
 
       },
-
-      // ========================================================
-      // REPORT ERROR
-      // ========================================================
 
       (error) => {
 
@@ -989,23 +699,6 @@ export class CustomWeeklyPendingReportComponent
 
   }
 
-
-  // ============================================================
-  // LOAD DETAILS FOR ALL TICKETS
-  //
-  // IMPORTANT:
-  //
-  // Every row uses its OWN TicketID.
-  //
-  // We do NOT use:
-  //
-  // this.weekilyPendigReportData[0].TicketID
-  //
-  // for all rows.
-  //
-  // forkJoin waits for ALL ticket requests to finish.
-  // ============================================================
-
   private loadAllTicketDetails(): void {
 
     const ticketRequests:
@@ -1016,11 +709,6 @@ export class CustomWeeklyPendingReportComponent
             row.TicketID
           )
       );
-
-
-    // ----------------------------------------------------------
-    // Safety
-    // ----------------------------------------------------------
 
     if (
       ticketRequests.length === 0
@@ -1034,26 +722,13 @@ export class CustomWeeklyPendingReportComponent
 
     }
 
-
-    // ==========================================================
-    // WAIT FOR ALL TICKET REQUESTS
-    // ==========================================================
-
     forkJoin(
       ticketRequests
     ).subscribe(
 
-      // ========================================================
-      // ALL SUCCESS
-      // ========================================================
-
       (ticketDetails: TicketDetailResult[]) => {
 
         try {
-
-          // ----------------------------------------------------
-          // APPLY DETAILS TO THEIR OWN ROW
-          // ----------------------------------------------------
 
           this.weekilyPendigReportData =
             this.weekilyPendigReportData.map(
@@ -1065,57 +740,36 @@ export class CustomWeeklyPendingReportComponent
                 const details =
                   ticketDetails[index];
 
-
-                // ----------------------------------------------
-                // CURRENT STATUS
-                // ----------------------------------------------
-
                 row.TicketStatus =
                   details.ticketStatus || '';
-
-
-                // ----------------------------------------------
-                // LATEST RESPONSE DATE
-                // ----------------------------------------------
 
                 row.LastWorkingDate =
                   details.lastWorkingDate || null;
 
-
-                // ----------------------------------------------
-                // CLOSED DATE
-                // ----------------------------------------------
-
                 row.ClosedDate =
                   details.closedDate || null;
-
-
-                // ----------------------------------------------
-                // CALCULATE DELAY
-                // ----------------------------------------------
                 if (
                   this.isClosedStatus(
                     row.TicketStatus
                   )
                 ) {
 
-                  // CLOSED TICKET
-                  // Created Date -> Last Modification Date
-
                   row.DelayedDays =
                     this.calculateDelayedDays(
-                      row.TicketCreatedDate,
+                      this.addDays(
+                        row.TicketCreatedDate,
+                        3
+                      ),
                       row.LastWorkingDate
                     );
-
                 } else {
-
-                  // OPEN / PENDING TICKET
-                  // Created Date -> Today
 
                   row.DelayedDays =
                     this.calculateDelayedDays(
-                      row.TicketCreatedDate,
+                      this.addDays(
+                        row.TicketCreatedDate,
+                        3
+                      ),
                       new Date()
                     );
 
@@ -1126,11 +780,6 @@ export class CustomWeeklyPendingReportComponent
 
               }
             );
-
-
-          // ----------------------------------------------------
-          // EVERYTHING IS FINISHED
-          // ----------------------------------------------------
 
           this.hasLoaded = true;
 
@@ -1156,10 +805,6 @@ export class CustomWeeklyPendingReportComponent
 
       },
 
-      // ========================================================
-      // ANY TICKET DETAIL API ERROR
-      // ========================================================
-
       (error) => {
 
         console.error(
@@ -1182,17 +827,6 @@ export class CustomWeeklyPendingReportComponent
 
   }
 
-
-  // ============================================================
-  // LOAD DETAILS FOR ONE TICKET
-  //
-  // TWO APIs:
-  //
-  // 1. TicketSelectAllByQuery
-  // 2. TicketResponseSelectAllByQuery
-  //
-  // Both use THIS ticket's TicketID.
-  // ============================================================
   private loadTicketDetails(
     ticketID: number
   ): Observable<TicketDetailResult> {
@@ -1203,10 +837,6 @@ export class CustomWeeklyPendingReportComponent
       );
 
 
-    // ==========================================================
-    // TICKET API
-    // ==========================================================
-
     const ticketApi =
       this.api.postUrlData(
         `TicketSelectAllByQuery?Query=${ticketQuery}` +
@@ -1214,10 +844,6 @@ export class CustomWeeklyPendingReportComponent
         null
       );
 
-
-    // ==========================================================
-    // TICKET RESPONSE API
-    // ==========================================================
 
     const responseApi =
       this.api.postUrlData(
@@ -1227,21 +853,12 @@ export class CustomWeeklyPendingReportComponent
       );
 
 
-    // ==========================================================
-    // CALL BOTH APIs
-    // ==========================================================
-
     return forkJoin([
       ticketApi,
       responseApi
     ]).pipe(
 
       map((result: any[]) => {
-
-        // ======================================================
-        // RESULT 0 = TICKET API
-        // RESULT 1 = RESPONSE API
-        // ======================================================
 
         const ticketData =
           result[0];
@@ -1269,11 +886,6 @@ export class CustomWeeklyPendingReportComponent
           responseData
         );
 
-
-        // ======================================================
-        // GET TICKET LIST
-        // ======================================================
-
         const ticketList =
           ticketData &&
             Array.isArray(
@@ -1282,20 +894,10 @@ export class CustomWeeklyPendingReportComponent
             ? ticketData.TicketList
             : [];
 
-
-        // ======================================================
-        // GET THIS TICKET
-        // ======================================================
-
         const ticket =
           ticketList.length > 0
             ? ticketList[0]
             : null;
-
-
-        // ======================================================
-        // GET CURRENT TICKET STATUS
-        // ======================================================
 
         const ticketStatus =
           ticket
@@ -1308,11 +910,6 @@ export class CustomWeeklyPendingReportComponent
             ).trim()
             : '';
 
-
-        // ======================================================
-        // GET RESPONSE LIST
-        // ======================================================
-
         const responses =
           responseData &&
             Array.isArray(
@@ -1320,13 +917,6 @@ export class CustomWeeklyPendingReportComponent
             )
             ? responseData.TicketResponseList
             : [];
-
-
-        // ======================================================
-        // GET LATEST RESPONSE
-        //
-        // Based on DateModified
-        // ======================================================
 
         const latestResponse =
           this.getLatestResponse(
@@ -1340,14 +930,6 @@ export class CustomWeeklyPendingReportComponent
               latestResponse
             )
             : null;
-
-
-        // ======================================================
-        // GET CLOSED RESPONSE
-        //
-        // We search specifically for the response
-        // that changed the ticket to Closed.
-        // ======================================================
 
         const closedResponse =
           this.getClosedResponse(
@@ -1363,10 +945,6 @@ export class CustomWeeklyPendingReportComponent
             : null;
 
 
-        // ======================================================
-        // DEBUG
-        // ======================================================
-
         console.log(
           'FINAL TICKET RESULT:',
           {
@@ -1376,11 +954,6 @@ export class CustomWeeklyPendingReportComponent
             ClosedDate: closedDate
           }
         );
-
-
-        // ======================================================
-        // RETURN RESULT
-        // ======================================================
 
         return {
 
@@ -1401,12 +974,6 @@ export class CustomWeeklyPendingReportComponent
       }),
 
       catchError((error) => {
-
-        // ======================================================
-        // IMPORTANT
-        //
-        // If one ticket fails, don't destroy the whole report.
-        // ======================================================
 
         console.error(
           'FAILED TO LOAD TICKET:',
@@ -1439,9 +1006,7 @@ export class CustomWeeklyPendingReportComponent
     );
 
   }
-  // ============================================================
-  // GET FIRST TICKET FROM API RESPONSE
-  // ============================================================
+
 
   private getFirstTicket(
     data: any
@@ -1455,13 +1020,6 @@ export class CustomWeeklyPendingReportComponent
 
     }
 
-
-    // ----------------------------------------------------------
-    // Common response:
-    //
-    // { TicketList: [...] }
-    // ----------------------------------------------------------
-
     if (
       data.TicketList &&
       data.TicketList.length > 0
@@ -1472,10 +1030,6 @@ export class CustomWeeklyPendingReportComponent
     }
 
 
-    // ----------------------------------------------------------
-    // Possible alternative response
-    // ----------------------------------------------------------
-
     if (
       data.Tickets &&
       data.Tickets.length > 0
@@ -1485,10 +1039,6 @@ export class CustomWeeklyPendingReportComponent
 
     }
 
-
-    // ----------------------------------------------------------
-    // Single object response
-    // ----------------------------------------------------------
 
     if (
       data.TicketID
@@ -1503,16 +1053,6 @@ export class CustomWeeklyPendingReportComponent
 
   }
 
-
-  // ============================================================
-  // GET TICKET STATUS
-  //
-  // Current status comes from Ticket API.
-  //
-  // NOT:
-  //
-  // WeeklyPendingReport.FromStatus
-  // ============================================================
 
   private getTicketStatus(
     ticket: any
@@ -1541,10 +1081,6 @@ export class CustomWeeklyPendingReportComponent
 
   }
 
-
-  // ============================================================
-  // GET TICKET RESPONSES
-  // ============================================================
 
   private getTicketResponses(
     data: any
@@ -1587,14 +1123,6 @@ export class CustomWeeklyPendingReportComponent
 
   }
 
-
-  // ============================================================
-  // GET LATEST RESPONSE
-  //
-  // We calculate this ourselves using DateModified.
-  //
-  // This avoids depending on API ordering.
-  // ============================================================
 
   private getLatestResponse(
     responses: any[]
@@ -1659,10 +1187,6 @@ export class CustomWeeklyPendingReportComponent
   }
 
 
-  // ============================================================
-  // GET RESPONSE DATE
-  // ============================================================
-
   private getResponseDate(
     response: any
   ): any {
@@ -1686,27 +1210,6 @@ export class CustomWeeklyPendingReportComponent
 
   }
 
-
-  // ============================================================
-  // FIND CLOSED RESPONSE
-  //
-  // We DO NOT assume the latest response is the close event.
-  //
-  // We look for status information indicating:
-  //
-  //      -> Closed
-  //
-  // Examples supported:
-  //
-  // Status = Closed
-  // ToStatus = Closed
-  // NewStatus = Closed
-  // Description contains:
-  // "to Closed"
-  // "Status changed to Closed"
-  // "Status changed from Pending to Closed"
-  // ============================================================
-
   private getClosedResponse(
     responses: any[]
   ): any {
@@ -1720,13 +1223,6 @@ export class CustomWeeklyPendingReportComponent
 
     }
 
-
-    // ----------------------------------------------------------
-    // Sort oldest -> newest
-    //
-    // We want the response where the ticket actually became
-    // Closed.
-    // ----------------------------------------------------------
 
     const sortedResponses =
       [...responses].sort(
@@ -1784,10 +1280,6 @@ export class CustomWeeklyPendingReportComponent
   }
 
 
-  // ============================================================
-  // CHECK WHETHER RESPONSE REPRESENTS CLOSED
-  // ============================================================
-
   private responseRepresentsClosed(
     response: any
   ): boolean {
@@ -1800,10 +1292,6 @@ export class CustomWeeklyPendingReportComponent
 
     }
 
-
-    // ----------------------------------------------------------
-    // Explicit status fields
-    // ----------------------------------------------------------
 
     const directStatus =
       String(
@@ -1827,10 +1315,6 @@ export class CustomWeeklyPendingReportComponent
     }
 
 
-    // ----------------------------------------------------------
-    // Description
-    // ----------------------------------------------------------
-
     const description =
       String(
         response.Description ||
@@ -1851,13 +1335,6 @@ export class CustomWeeklyPendingReportComponent
     }
 
 
-    // ----------------------------------------------------------
-    // Common status-change descriptions
-    //
-    // Example:
-    //
-    // Status changed from <b>In-Progress</b> to <b>Closed</b>.
-    // ----------------------------------------------------------
 
     if (
       /status\s+changed\s+from[\s\S]*?\bto\s+closed\b/i
@@ -1894,10 +1371,6 @@ export class CustomWeeklyPendingReportComponent
   }
 
 
-  // ============================================================
-  // CHECK CLOSED STATUS
-  // ============================================================
-
   private isClosedStatus(
     status: string
   ): boolean {
@@ -1913,19 +1386,27 @@ export class CustomWeeklyPendingReportComponent
   }
 
 
-  // ============================================================
-  // CALCULATE DELAYED DAYS
-  //
-  // OPEN TICKET:
-  //
-  // TicketCreatedDate -> Today
-  //
-  // CLOSED TICKET:
-  //
-  // TicketCreatedDate -> ClosedDate
-  //
-  // Time portion is removed.
-  // ============================================================
+  private addDays(
+    dateValue: any,
+    days: number
+  ): Date | null {
+
+    if (!dateValue) {
+      return null;
+    }
+
+    const date = new Date(dateValue);
+
+    if (isNaN(date.getTime())) {
+      return null;
+    }
+
+    date.setDate(
+      date.getDate() + days
+    );
+
+    return date;
+  }
 
   private calculateDelayedDays(
     createdDateValue: any,
@@ -1967,11 +1448,6 @@ export class CustomWeeklyPendingReportComponent
 
     }
 
-
-    // ----------------------------------------------------------
-    // Remove time
-    // ----------------------------------------------------------
-
     createdDate.setHours(
       0,
       0,
@@ -1985,11 +1461,6 @@ export class CustomWeeklyPendingReportComponent
       0,
       0
     );
-
-
-    // ----------------------------------------------------------
-    // Difference
-    // ----------------------------------------------------------
 
     const difference =
       endDate.getTime() -
@@ -2007,11 +1478,6 @@ export class CustomWeeklyPendingReportComponent
       : 0;
 
   }
-
-
-  // ============================================================
-  // DELAY CSS CLASS
-  // ============================================================
 
   getDelayedClass(
     delayedDays: number
@@ -2184,10 +1650,6 @@ export class CustomWeeklyPendingReportComponent
           let valueA = a[column];
           let valueB = b[column];
 
-          // -----------------------------------------
-          // DATE COLUMNS
-          // -----------------------------------------
-
           if (
             column === 'TicketCreatedDate' ||
             column === 'LastWorkingDate'
@@ -2205,10 +1667,6 @@ export class CustomWeeklyPendingReportComponent
 
           }
 
-          // -----------------------------------------
-          // NUMBER COLUMNS
-          // -----------------------------------------
-
           else if (
             column === 'DelayedDays' ||
             column === 'TicketID' ||
@@ -2223,10 +1681,6 @@ export class CustomWeeklyPendingReportComponent
 
           }
 
-          // -----------------------------------------
-          // TEXT COLUMNS
-          // -----------------------------------------
-
           else {
 
             valueA =
@@ -2238,10 +1692,6 @@ export class CustomWeeklyPendingReportComponent
                 .toLowerCase();
 
           }
-
-          // -----------------------------------------
-          // COMPARE
-          // -----------------------------------------
 
           if (valueA < valueB) {
 

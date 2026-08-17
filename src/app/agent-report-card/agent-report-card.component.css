@@ -10,29 +10,29 @@
   color: #007bff;
 }
 
-  .nav-tabs .nav-link.active {
-    color: #fff;
-    background-color: #007bff;
-    border-color: #007bff;
-  }
+.nav-tabs .nav-link.active {
+  color: #fff;
+  background-color: #007bff;
+  border-color: #007bff;
+}
 
 .table-responsive {
   padding: 20px;
   width: 100%;
-  overflow-x: auto; 
+  overflow-x: auto;
   overflow-y: hidden;
 }
 
-  .table-responsive::-webkit-scrollbar {
-    height: 6px; 
-    background-color: #f1f1f1; 
-  }
+.table-responsive::-webkit-scrollbar {
+  height: 6px;
+  background-color: #f1f1f1;
+}
 
-  .table-responsive::-webkit-scrollbar-thumb {
-    background-color: #007bff; 
-    border-radius: 10px; 
-  }
+.table-responsive::-webkit-scrollbar-thumb {
+  background-color: #007bff;
+  border-radius: 10px;
+}
 
-    .table-responsive::-webkit-scrollbar-thumb:hover {
-      background-color: #0056b3;
-    }
+.table-responsive::-webkit-scrollbar-thumb:hover {
+  background-color: #0056b3;
+}

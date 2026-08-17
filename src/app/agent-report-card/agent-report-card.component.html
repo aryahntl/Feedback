@@ -1,87 +1,448 @@
-<div class="p-3 bg-white row">
-  <div class="col-12 col-md-12 p-3">
+<div class="p-3 bg-white">
 
-    <div class="row mb-3 p-3">
-      <div class="col-md-3">
-        <label for="dateRange">Date Range:</label>
-        <select class="form-control" id="dateRange">
-          <option>Last 6 Months</option>
-          <option>Last 3 Months</option>
-          <option>Last Month</option>
-        </select>
-      </div>
-      <div class="col-md-3">
-        <label for="companyName">Company Name:</label>
-        <select class="form-control" id="companyName">
-          <option>All Companies</option>
-          <
-        </select>
-      </div>
-      <div class="col-md-3">
-        <label for="groupName">Group Name:</label>
-        <select class="form-control" id="groupName">
-          <option>All Groups</option>
-         
-        </select>
-      </div>
-      <div class="col-md-3">
-        <label for="agentName">Agent Name:</label>
-        <select class="form-control" id="agentName">
-          <option>All Agents</option>
-         
-        </select>
-      </div>
+  <!-- FILTER SECTION -->
+  <div class="card mb-4">
+
+    <div class="card-header">
+      <strong>Agent Performance Filters</strong>
     </div>
 
- 
+    <div class="card-body">
+
+      <div class="row">
+
+        <!-- DATE RANGE -->
+        <div class="col-md-2">
+
+          <label>
+            Date Range
+          </label>
+
+          <select class="form-control" [(ngModel)]="selectedDateRange">
+
+            <option value="Last 12 Months">
+              Last 12 Months
+            </option>
+
+            <option value="Last 6 Months">
+              Last 6 Months
+            </option>
+
+            <option value="Last 3 Months">
+              Last 3 Months
+            </option>
+
+            <option value="Last Month">
+              Last Month
+            </option>
+
+            <option value="Current Month">
+              Current Month
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <!-- CUSTOMER -->
+        <div class="col-md-2">
+
+          <label>
+            Customer
+          </label>
+
+          <select class="form-control" [(ngModel)]="selectedCustomer">
+
+            <option value="All Companies">
+              All Companies
+            </option>
+
+            <option *ngFor="let customer of customerList" [value]="customer.Name">
+
+              {{ customer.Name }}
+
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <!-- DEPARTMENT -->
+        <div class="col-md-2">
+
+          <label>
+            Department
+          </label>
+          <select class="form-control" [(ngModel)]="selectedDepartment">
+
+            <option value="All Departments">
+              All Departments
+            </option>
+
+            <option *ngFor="let department of departmentList" [value]="department.DepartmentID">
+
+              {{ department.Name }}
+
+            </option>
+
+          </select>
+
+        </div>
+        <!-- USER ROLE -->
+        <div class="col-md-2">
+
+          <label>
+            User Role
+          </label>
+
+          <select class="form-control" [(ngModel)]="selectedUserRoleID" (change)="onUserRoleChange()">
+
+            <option [ngValue]="-1">
+              All Roles
+            </option>
+
+            <option *ngFor="let role of UserRoleNameList" [ngValue]="role.UserRoleID">
+
+              {{ role.Name }}
+
+            </option>
+
+          </select>
+
+        </div>
+
+        <!-- AGENT -->
+        <div class="col-md-2">
+
+          <label>
+            Agent
+          </label>
+          <select class="form-control" [(ngModel)]="selectedAgent">
+
+            <option value="All Agents">
+              All Agents
+            </option>
+
+            <option *ngFor="let agent of agentList" [value]="agent.AgentID">
+
+              {{ agent.Name }}
+
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <!-- BUTTONS -->
+        <div class="row mt-4">
+
+          <div class="col-12 text-right">
+
+            <button type="button" class="btn btn-secondary mr-2" (click)="resetFilters()">
+
+              Reset
+
+            </button>
+
+
+            <button type="button" class="btn btn-primary" (click)="showAgentReport()" [disabled]="isLoading">
+
+              <span *ngIf="isLoading" class="spinner-border spinner-border-sm mr-1">
+              </span>
+
+              {{ isLoading ? 'Loading...' : 'Show Report' }}
+
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+
+    </div>
+
+  </div>
+
+
+  <!-- REPORT -->
+  <div *ngIf="showReport">
+
+    <!-- REPORT HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
+      <div>
+
+        <h5 class="mb-1">
+          Agent Performance Report
+        </h5>
+
+        <small class="text-muted">
+          Performance based on selected filters
+        </small>
+
+      </div>
+
+
+      <div>
+
+        <span class="badge badge-light">
+
+          {{ filteredAgents.length }}
+          Agents
+
+        </span>
+
+      </div>
+
+    </div>
+
+
+    <!-- TABLE -->
     <div class="table-responsive">
-      <table class="table table-striped table-bordered">
-        <thead>
+
+      <table class="table table-bordered table-hover">
+
+        <thead class="thead-light">
+
           <tr>
-            <th>Agent Name</th>
-            <th>Tickets Assigned</th>
-            <th>Tickets Resolved</th>
-            <th>Tickets Reopened</th>
-            <th>Tickets Reassigned</th>
-          
-            <th>Responses</th>
+
+            <th>
+              Agent Name
+            </th>
+
+            <th class="text-center">
+              Assigned
+            </th>
+
+            <th class="text-center">
+              Resolved
+            </th>
+
+            <th class="text-center">
+              Closed
+            </th>
+
+            <th class="text-center">
+              Open
+            </th>
+
+            <th class="text-center">
+              In-Progress
+            </th>
+
+            <th class="text-center">
+              Closure %
+            </th>
+
+            <th class="text-center">
+              First Response Due
+            </th>
+
+            <th class="text-center">
+              Score
+            </th>
+
+            <th class="text-center">
+              Performance
+            </th>
+
           </tr>
+
         </thead>
+
+
         <tbody>
-          <tr *ngFor="let agent of agents">
-            <td>{{ agent.Name || agent.Email  }}</td>
-            <td>{{ agent.TotalTickets }}</td>
-            <td>{{ agent.ticketsResolved }}</td>
-            <td>{{ agent.ticketsReopened }}</td>
-            <td>{{ agent.ticketsReassigned }}</td>
-           
-            <td>{{ agent.responses }}</td>
+
+          <tr *ngFor="let agent of filteredAgents">
+
+            <!-- AGENT -->
+            <td>
+
+              <strong>
+                {{ agent.Name || agent.email}}
+              </strong>
+
+            </td>
+
+
+            <!-- ASSIGNED -->
+            <td class="text-center">
+
+              {{ agent.TotalTickets }}
+
+            </td>
+
+
+            <!-- RESOLVED -->
+            <td class="text-center">
+
+              <span class="badge badge-success">
+
+                {{ agent.TicketsResolved }}
+
+              </span>
+
+            </td>
+
+
+            <!-- CLOSED -->
+            <td class="text-center">
+
+              <span class="badge badge-primary">
+
+                {{ agent.TicketsClosed }}
+
+              </span>
+
+            </td>
+
+
+            <!-- OPEN -->
+            <td class="text-center">
+
+              <span class="badge" [ngClass]="{
+                  'badge-danger':
+                    agent.TicketsOpen > 10,
+
+                  'badge-warning':
+                    agent.TicketsOpen > 0 &&
+                    agent.TicketsOpen <= 10,
+
+                  'badge-success':
+                    agent.TicketsOpen === 0
+                }">
+
+                {{ agent.TicketsOpen }}
+
+              </span>
+
+            </td>
+
+
+
+            <td class="text-center">
+
+              <span class="badge" [ngClass]="{
+                  'badge-danger':
+                    agent.TicketsInProgress                     > 10,
+
+                  'badge-warning':
+                    agent.TicketsInProgress                    > 0 &&
+                    agent.TicketsInProgress                    <= 10,
+
+                  'badge-success':
+                    agent.TicketsInProgress                    === 0
+                }">
+
+                {{
+                agent.TicketsInProgress
+                }}
+
+              </span>
+
+            </td>
+
+
+            <!-- CLOSURE -->
+            <td class="text-center">
+
+              {{
+              agent.ClosureRate
+              | number:'1.0-1'
+              }}%
+
+            </td>
+
+
+            <!-- FIRST RESPONSE -->
+            <td class="text-center">
+
+              <span class="badge" [ngClass]="{
+                  'badge-danger':
+                    agent.FirstResponseDue > 0,
+
+                  'badge-success':
+                    agent.FirstResponseDue === 0
+                }">
+
+                {{ agent.FirstResponseDue }}
+
+              </span>
+
+            </td>
+
+
+            <!-- SCORE -->
+            <td class="text-center">
+
+              <strong>
+
+                {{
+                agent.PerformanceScore
+                | number:'1.0-1'
+                }}
+
+              </strong>
+
+            </td>
+
+
+            <!-- PERFORMANCE -->
+            <td class="text-center">
+
+              <strong [ngClass]="
+                  getPerformanceClass(
+                    agent.PerformanceStatus
+                  )
+                ">
+
+                {{ agent.PerformanceStatus }}
+
+              </strong>
+
+            </td>
+
           </tr>
+
+
+          <!-- NO DATA -->
+          <tr *ngIf="filteredAgents.length === 0">
+
+            <td colspan="10" class="text-center text-muted p-4">
+
+              No data found for the selected filters.
+
+            </td>
+
+          </tr>
+
         </tbody>
+
       </table>
 
     </div>
 
+  </div>
 
-   <!-- <ul class="nav nav-tabs mt-4">
-      <li class="nav-item">
-        <a class="nav-link active" href="#">Activity</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" href="#">Time</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" href="#">SLA %</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" href="#">Violations</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" href="#">AHT</a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" href="#">Availability</a>
-      </li>
-    </ul>-->
+
+  <!-- BEFORE SHOW REPORT -->
+  <div *ngIf="!showReport" class="text-center text-muted p-5">
+
+    <h5>
+      Select filters and click
+      <strong>Show Report</strong>
+    </h5>
+
+    <p class="mb-0">
+      The agent performance report will appear here.
+    </p>
+
   </div>
-  </div>
+
+</div>
