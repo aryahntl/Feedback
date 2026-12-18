@@ -1,0 +1,86 @@
+<!--
+  The scrim sits above the page but below the sidebar.
+  Clicking anywhere outside the sidebar closes/collapses it.
+-->
+<div class="sidebar-scrim" *ngIf="mobileOpen || !collapsed" (click)="onOutsideClick()" aria-hidden="true">
+</div>
+
+<aside class="workspace-sidebar" [class.is-collapsed]="collapsed" [class.mobile-open]="mobileOpen"
+  (click)="$event.stopPropagation()">
+
+  <div class="brand">
+    <button class="brand-logo-button" type="button" title="Open sidebar" aria-label="Open sidebar"
+      (click)="goToDashboard()">
+      <img class="caps-logo" src="https://capsai.cloud/assets/CAPS.ai-logo.png" alt="CAPS-AI logo">
+    </button>
+
+    <div class="brand-copy">
+      <strong>CAPS<span>.AI</span></strong>
+      <small>Meeting Workspace</small>
+    </div>
+
+    <button class="collapse-button" type="button" (click)="toggleCollapsed.emit()"
+      [attr.aria-label]="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+      [title]="collapsed ? 'Expand sidebar' : 'Collapse sidebar'">
+      {{ collapsed ? '›' : '‹' }}
+    </button>
+  </div>
+
+  <div class="side-label">WORKSPACE</div>
+
+  <button class="side-link" [class.active]="activeFilter === 'All'" title="Dashboard" (click)="chooseFilter('All')">
+    <span class="side-icon">▦</span><span class="side-text">Dashboard</span>
+  </button>
+
+  <button class="side-link" [class.active]="activeFilter === 'All'" title="All Meetings" (click)="chooseFilter('All')">
+    <span class="side-icon">▤</span><span class="side-text">All Meetings</span>
+  </button>
+
+  <button class="side-link" [class.active]="activeFilter === 'Upcoming'" title="Upcoming"
+    (click)="chooseFilter('Upcoming')">
+    <span class="side-icon">◷</span><span class="side-text">Upcoming</span>
+  </button>
+
+  <button class="side-link" [class.active]="activeFilter === 'Live'" title="Live Meetings"
+    (click)="chooseFilter('Live')">
+    <span class="side-icon">●</span><span class="side-text">Live Meetings</span>
+  </button>
+
+  <button class="side-link" [class.active]="activeFilter === 'Ended'" title="Ended Meetings"
+    (click)="chooseFilter('Ended')">
+    <span class="side-icon">✓</span><span class="side-text">Ended Meetings</span>
+  </button>
+
+  <button class="side-link" [class.active]="activeFilter === 'Cancelled'" title="Cancelled"
+    (click)="chooseFilter('Cancelled')">
+    <span class="side-icon">×</span><span class="side-text">Cancelled</span>
+  </button>
+
+  <div class="side-label side-label-spaced">MANAGE</div>
+
+  <button class="side-link create-link" title="Create Meeting" (click)="onCreateMeeting()">
+    <span class="side-icon">＋</span><span class="side-text">Create Meeting</span>
+  </button>
+
+  <div class="sidebar-bottom">
+    <div class="profile" *ngIf="!profileLoading">
+      <div class="avatar photo-avatar" [title]="displayName">
+        <img *ngIf="employeePhotoUrl" [src]="employeePhotoUrl" [alt]="displayName" (error)="employeePhotoUrl = ''">
+        <span *ngIf="!employeePhotoUrl">{{ avatarInitial }}</span>
+      </div>
+
+      <div class="profile-info">
+        <strong>{{ displayName }}</strong>
+        <small>{{ displayRole }}</small>
+        <small class="profile-email">{{ displayEmail }}</small>
+      </div>
+    </div>
+
+    <div class="profile-loading" *ngIf="profileLoading">Loading profile...</div>
+
+    <button class="logout-button" type="button" title="Logout" aria-label="Logout" (click)="onLogout()">
+      <span class="logout-icon" aria-hidden="true">⇥</span>
+      <span class="logout-text">Sign out</span>
+    </button>
+  </div>
+</aside>

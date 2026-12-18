@@ -1,0 +1,495 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+.login-page {
+  min-height: 100vh;
+  width: 100%;
+  padding: 24px;
+  background: #f3f5fa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Sans', sans-serif;
+  color: #182238;
+}
+
+.login-shell {
+  display: grid;
+  grid-template-columns: 1fr 0.9fr;
+  width: 100%;
+  max-width: 1250px;
+  min-height: 730px;
+  background: #ffffff;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 25px 80px rgba(24, 34, 56, 0.10);
+}
+
+/* LEFT BRAND PANEL */
+
+.brand-panel {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #171c38 0%, #252650 55%, #37316b 100%);
+  color: #ffffff;
+  padding: 55px 58px 35px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.brand-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.logo-highlight {
+  color: #a99aff;
+}
+
+.logo-icon,
+.mobile-logo-icon {
+  height: 43px;
+  width: 43px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #8d79ff, #6252da);
+  box-shadow: 0 8px 20px rgba(110, 91, 255, 0.35);
+  font-size: 18px;
+}
+
+.brand-message {
+  margin-top: 105px;
+  max-width: 480px;
+}
+
+.eyebrow,
+.welcome-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2.2px;
+}
+
+.eyebrow {
+  color: #a99aff;
+}
+
+.brand-message h1 {
+  margin: 22px 0 20px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(36px, 4vw, 52px);
+  line-height: 1.19;
+  letter-spacing: -2px;
+  font-weight: 800;
+}
+
+.brand-message h1 span {
+  color: #a99aff;
+}
+
+.brand-message > p {
+  color: #c1c4d7;
+  font-size: 14px;
+  line-height: 1.9;
+  max-width: 390px;
+}
+
+.feature-list {
+  margin-top: 43px;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.feature-icon {
+  height: 43px;
+  width: 43px;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 12px;
+  color: #b7aaff;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.feature-item strong,
+.feature-item small {
+  display: block;
+}
+
+.feature-item strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.feature-item small {
+  color: #aaaec8;
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+.brand-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 25px;
+  margin-top: 50px;
+  border-top: 1px solid rgba(255,255,255,0.13);
+  color: #aeb2c9;
+  font-size: 10px;
+}
+
+.decoration {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.decoration-one {
+  width: 400px;
+  height: 400px;
+  border: 1px solid rgba(175, 155, 255, 0.12);
+  right: -190px;
+  top: 120px;
+}
+
+.decoration-two {
+  width: 300px;
+  height: 300px;
+  border: 1px solid rgba(175, 155, 255, 0.10);
+  right: -130px;
+  top: 170px;
+}
+
+.decoration-three {
+  width: 180px;
+  height: 180px;
+  background: rgba(128, 104, 255, 0.12);
+  filter: blur(65px);
+  right: -40px;
+  bottom: 40px;
+}
+
+/* LOGIN PANEL */
+
+.login-panel {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 55px;
+  background: #ffffff;
+}
+
+.login-container {
+  width: 100%;
+  max-width: 405px;
+}
+
+.login-heading {
+  margin-bottom: 42px;
+}
+
+.welcome-label {
+  color: #7765e8;
+  font-size: 10px;
+}
+
+.login-heading h2 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 29px;
+  line-height: 1.35;
+  letter-spacing: -1px;
+  font-weight: 800;
+  margin: 14px 0 9px;
+  color: #202942;
+}
+
+.login-heading p {
+  color: #8991a3;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* INPUT FIELDS */
+
+.form-group {
+  margin-bottom: 25px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #343e55;
+  margin-bottom: 10px;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-wrapper input {
+  width: 100%;
+  height: 54px;
+  padding: 0 45px;
+  border: 1px solid #e5e8ef;
+  border-radius: 10px;
+  background: #fafbfe;
+  color: #27314b;
+  font-family: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: all 0.25s ease;
+}
+
+.input-wrapper input::placeholder {
+  color: #aab0bf;
+}
+
+.input-wrapper input:focus {
+  background: #ffffff;
+  border-color: #8170ee;
+  box-shadow: 0 0 0 4px rgba(129, 112, 238, 0.09);
+}
+
+.input-wrapper input:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.input-icon {
+  position: absolute;
+  left: 17px;
+  color: #9299ab;
+  font-size: 14px;
+  z-index: 1;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 15px;
+  border: 0;
+  background: transparent;
+  color: #9299ab;
+  cursor: pointer;
+  font-size: 15px;
+  padding: 5px;
+}
+
+.password-toggle:hover {
+  color: #7765e8;
+}
+
+/* ERROR */
+
+.error-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  background: #fff1f1;
+  border: 1px solid #ffdada;
+  border-radius: 8px;
+  padding: 12px;
+  color: #cf4545;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+/* LOGIN BUTTON */
+
+.login-button {
+  width: 100%;
+  height: 55px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(100deg, #7564e9, #5948c8);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 9px 20px rgba(103, 83, 215, 0.20);
+}
+
+.login-button i {
+  margin-left: 10px;
+}
+
+.login-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 13px 25px rgba(103, 83, 215, 0.30);
+}
+
+.login-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* SECURITY */
+
+.security-note {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  margin-top: 30px;
+  color: #9299a9;
+  font-size: 11px;
+}
+
+.security-note i {
+  color: #39a77e;
+  font-size: 13px;
+}
+
+.login-bottom {
+  margin-top: 65px;
+  padding-top: 24px;
+  border-top: 1px solid #edf0f5;
+  text-align: center;
+  font-size: 11px;
+  color: #9299a9;
+  line-height: 2;
+}
+
+.contact-text {
+  display: block;
+  color: #7664e7;
+  font-weight: 700;
+}
+
+.mobile-brand {
+  display: none;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+  .login-page {
+    padding: 15px;
+  }
+
+  .brand-panel {
+    padding: 40px 35px 25px;
+  }
+
+  .login-panel {
+    padding: 40px 30px;
+  }
+
+  .brand-message {
+    margin-top: 75px;
+  }
+
+  .brand-message h1 {
+    font-size: 39px;
+  }
+}
+
+@media (max-width: 768px) {
+  .login-page {
+    padding: 0;
+    background: #ffffff;
+    align-items: flex-start;
+  }
+
+  .login-shell {
+    grid-template-columns: 1fr;
+    min-height: 100vh;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .brand-panel {
+    display: none;
+  }
+
+  .login-panel {
+    padding: 40px 25px;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  .login-container {
+    max-width: 450px;
+  }
+
+  .mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 65px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 23px;
+    font-weight: 800;
+    color: #202942;
+  }
+
+  .mobile-brand > span > span {
+    color: #7564e9;
+  }
+
+  .mobile-logo-icon {
+    color: white;
+  }
+
+  .login-heading {
+    margin-bottom: 35px;
+  }
+
+  .login-heading h2 {
+    font-size: 27px;
+  }
+
+  .login-bottom {
+    margin-top: 55px;
+  }
+}
+
+@media (max-width: 380px) {
+  .login-panel {
+    padding: 30px 20px;
+  }
+
+  .mobile-brand {
+    margin-bottom: 48px;
+  }
+
+  .login-heading h2 {
+    font-size: 24px;
+  }
+}

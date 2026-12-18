@@ -14,16 +14,33 @@ import { TicketResponseComponent } from './ticket-response/ticket-response.compo
 import { AgentReportCardComponent } from './agent-report-card/agent-report-card.component';
 import { AnylaticsComponent } from './anylatics/anylatics.component';
 import { CustomWeeklyPendingReportComponent } from './custom-weekly-pending-report/custom-weekly-pending-report.component';
-
+import { LoginComponent } from './login/login.component';
+import { LiveMeetingComponent } from './live-meeting/live-meeting.component';
+import { MeetingDashboardComponent } from './meeting-dashboard/meeting-dashboard.component';
 
 const routes: Routes = [
-  { path: '', redirectTo: 'anylatics', pathMatch: 'full' },
+    {
+    path: '',
+    redirectTo: 'Dashboard',
+    pathMatch: 'full'
+  },
+  {
+  path: 'login',  component: LoginComponent},
+  {
+    path: 'meeting/join/:meetingCode',
+    component: LiveMeetingComponent
+},
+  {
+    path: 'MeetingDashboard',
+    component: MeetingDashboardComponent
+  },
+  {
+    path: '**', redirectTo:'login'},
   { path: 'userquestion', component: UserQuestionComponent },
   { path: 'feedbackdashboard', component: FeedbackDashboardComponent },
   { path: 'userfeedback', component: UserFeedbackComponent },
   { path: 'feedbackForm/:id', component: FeedbackFormComponent },
 
-  // ✅ Update feedbackform route to re-evaluate on parameter changes
   {
     path: 'feedbackform',
     component: FeedbackComponent,

@@ -42,6 +42,26 @@ export class AuthService {
       }));
     
   }
+    setActiveMembership(membership: any) {
+    const user: any = {
+      token: localStorage.getItem('jwttoken'),
+      UserInfoID: membership.UserInfoID,
+      CustomerID: membership.CustomerID,
+      UserName: membership.UserName,
+      PhoneNumber: membership.PhoneNumber,
+      EmailID: membership.EmailID,
+      IsAdminUser: membership.IsAdminUser,
+      EmployeeID: membership.EmployeeID,
+      UserRoleID: membership.UserRoleID,
+      OrganizationID: membership.OrganizationID,
+      IsActive: membership.IsActive,
+      UserRoleName: membership.UserRoleName,
+      LoginType: membership.LoginType
+    };
+
+    localStorage.setItem('currentUser', JSON.stringify(user));
+    this.currentUserSubject.next(user as User);
+  }
 
   Organisation(Name, About, organisationtype, EmailID, Website, PhoneNo, City, State, ZipPostal, Area, Country, Board, CoEdType, EventDate, DateModified, UpdatedByUser) {
     var body = { EduOrganisationID: Name, About, organisationtype, EmailID, Website, PhoneNo, City, State, ZipPostal, Area, Country, Board, CoEdType, EventDate, DateModified, UpdatedByUser };

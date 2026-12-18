@@ -1,0 +1,428 @@
+<div class="meeting-page" [class.sidebar-is-collapsed]="sidebarCollapsed">
+  <app-meeting-sidebar [collapsed]="sidebarCollapsed" [mobileOpen]="mobileSidebarOpen" [activeFilter]="activeFilter"
+    [displayName]="displayName" [displayRole]="displayRole" [displayEmail]="displayEmail"
+    [avatarInitial]="avatarInitial" [employeePhotoUrl]="employeePhotoUrl" [profileLoading]="profileLoading" (filterChange)="setFilter($event)"
+    (createMeeting)="openCreateForm()" (closeMobile)="mobileSidebarOpen = false"
+    (toggleCollapsed)="sidebarCollapsed = !sidebarCollapsed" (logoutRequested)="logout()">
+  </app-meeting-sidebar>
+
+
+  <main class="main-area">
+    <app-meeting-header [organizationName]="organizationName" [organizationLogo]="organizationLogo" [loading]="loading"
+      [organizationID]="organizationID" (refresh)="loadMeetings()"
+      (menuToggle)="mobileSidebarOpen = !mobileSidebarOpen">
+    </app-meeting-header>
+
+
+    <section class="content">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">MEETING ORGANIZER</div>
+          <!-- <h1>Meeting Dashboard</h1> -->
+          <p>Plan, manage and track meetings across your organization.</p>
+        </div>
+        <button class="primary-button" type="button" (click)="openCreateForm()" [disabled]="!organizationID">
+          <span>＋</span> Create Meeting
+        </button>
+      </div>
+
+      <div class="user-context-card" *ngIf="organizationID">
+        <div class="user-context-avatar photo-avatar">
+          <img *ngIf="employeePhotoUrl" [src]="employeePhotoUrl" [alt]="displayName" (error)="employeePhotoUrl = ''">
+          <span *ngIf="!employeePhotoUrl">{{ avatarInitial }}</span>
+        </div>
+        <div class="user-context-info">
+          <strong>Welcome, {{ displayName }}</strong>
+          <span>{{ organizationName }}</span>
+          <small>{{ displayEmail || 'Email not available' }}<span *ngIf="displayJobTitle"> · {{ displayJobTitle
+              }}</span></small>
+          <small class="profile-note" *ngIf="profileMessage">{{ profileMessage }}</small>
+        </div>
+        <div class="user-context-meta">
+          <small>ORGANIZATION ID</small>
+          <strong>{{ organizationID }}</strong>
+          <small class="login-role">Login role: {{ loggedInUser.role || '—' }}</small>
+        </div>
+      </div>
+
+      <div class="alert error-alert" *ngIf="errorMessage">
+        <span>{{ errorMessage }}</span><button type="button" (click)="clearMessages()">×</button>
+      </div>
+      <div class="alert success-alert" *ngIf="successMessage">
+        <span>{{ successMessage }}</span><button type="button" (click)="clearMessages()">×</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon blue">▦</div>
+          <div><span>Total Meetings</span><strong>{{ getCount('All') }}</strong></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange">◷</div>
+          <div><span>Upcoming</span><strong>{{ getCount('Upcoming') }}</strong></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green">●</div>
+          <div><span>Live Now</span><strong>{{ getCount('Live') }}</strong></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple">✓</div>
+          <div><span>Ended</span><strong>{{ getCount('Ended') }}</strong></div>
+        </div>
+      </div>
+
+      <section class="meeting-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Meetings</h2>
+            <p>Meetings belonging to {{ organizationName || 'the selected organization' }}</p>
+          </div>
+          <div class="search-box">
+            <span>⌕</span>
+            <input type="text" placeholder="Search title, code or organizer..." [(ngModel)]="searchText"
+              (ngModelChange)="applyFilters()">
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <button type="button" *ngFor="let filter of ['All','Upcoming','Live','Ended','Cancelled']"
+            [class.selected]="activeFilter === filter" (click)="setFilter(filter)">
+            {{ filter }} <span>{{ getCount(filter) }}</span>
+          </button>
+        </div>
+
+        <div class="loading-state" *ngIf="loading"><span class="spinner"></span> Loading meetings...</div>
+
+        <div class="table-wrap" *ngIf="!loading">
+          <table *ngIf="filteredMeetings.length; else emptyState">
+            <thead>
+              <tr>
+                <th>MEETING</th>
+                <th>TYPE</th>
+                <th>DATE &amp; TIME</th>
+                <th>STATUS</th>
+                <th>CREATED BY</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let meeting of filteredMeetings; trackBy: trackByMeeting">
+                <td>
+                  <div class="meeting-title">{{ meeting.title }}</div>
+                  <div class="meeting-code">{{ meeting.meetingCode || 'No meeting code' }} · #{{ meeting.meetingId }}
+                  </div>
+                </td>
+                <td><span class="type-pill">{{ meeting.meetingType || 'General' }}</span></td>
+                <td>
+                  <strong class="date-text">{{ formatDate(meeting.scheduledStartAt) }}</strong>
+                  <small class="time-text">{{ formatTime(meeting.scheduledStartAt) }}</small>
+                </td>
+                <td><span class="status-pill" [ngClass]="getStatusClass(meeting.status)">{{ meeting.status }}</span>
+                </td>
+                <td>
+                  <div class="creator-name">{{ meeting.createdByName || '—' }}</div>
+                  <small class="creator-email">{{ meeting.createdByEmail }}</small>
+                </td>
+                <td class="actions-cell">
+                  <button type="button" title="View meeting" (click)="viewMeeting(meeting)">View</button>
+                  <button type="button" title="Edit meeting" (click)="openEditForm(meeting)">Edit</button>
+                  <button type="button" class="delete-action" title="Delete meeting"
+                    (click)="deleteMeeting(meeting)">Delete</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <ng-template #emptyState>
+            <div class="empty-state">
+              <div class="empty-icon">▤</div>
+              <h3>No meetings found</h3>
+              <p>{{ searchText || activeFilter !== 'All' ? 'Try changing your search or filter.' : 'Create your first
+                meeting to get started.' }}</p>
+              <button class="primary-button" type="button" (click)="openCreateForm()">＋ Create Meeting</button>
+            </div>
+          </ng-template>
+        </div>
+      </section>
+    </section>
+    <app-meeting-footer></app-meeting-footer>
+  </main>
+</div>
+
+<!-- Create / Edit Meeting -->
+<div class="modal-backdrop" *ngIf="showForm" (click)="closeForm()">
+  <section class="meeting-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <div class="eyebrow">{{ isEditMode ? 'UPDATE DETAILS' : 'NEW WORKSPACE EVENT' }}</div>
+        <h2>{{ isEditMode ? 'Edit Meeting' : 'Create Meeting' }}</h2>
+        <p class="modal-subtitle">{{ organizationName }} · Organization #{{ organizationID }}</p>
+      </div>
+      <button type="button" class="close-button" (click)="closeForm()">×</button>
+    </div>
+
+    <form (ngSubmit)="saveMeeting()" #meetingForm="ngForm">
+      <div class="form-grid">
+        <label class="full-width">
+          Meeting title *
+          <input name="title" [(ngModel)]="form.title" required maxlength="200" placeholder="Enter meeting title">
+        </label>
+
+        <label>
+          Meeting type
+          <select name="meetingType" [(ngModel)]="form.meetingType">
+            <option *ngFor="let type of meetingTypes" [value]="type">{{ type }}</option>
+          </select>
+        </label>
+        <label *ngIf="isEditMode">
+          Meeting status
+          <select name="status" [(ngModel)]="form.status" [disabled]="!canChangeStatus">
+            <option *ngFor="let status of getStatusOptions()" [value]="status">{{ status }}</option>
+          </select>
+          <small class="field-hint" *ngIf="!canChangeStatus">This meeting has reached a terminal status.</small>
+          <small class="field-hint" *ngIf="canChangeStatus">Update the status as the meeting progresses.</small>
+        </label>
+        <label *ngIf="!isEditMode">
+          Initial status
+          <input name="initialStatus" value="Scheduled" readonly>
+          <small class="field-hint">Every new meeting starts as Scheduled.</small>
+        </label>
+
+        <label>
+          Start date &amp; time *
+          <input type="datetime-local" name="scheduledStartAt" [(ngModel)]="form.scheduledStartAt"
+            (ngModelChange)="onStartDateTimeChanged()" required>
+        </label>
+        <label>
+          End date &amp; time
+          <input type="datetime-local" name="scheduledEndAt" [(ngModel)]="form.scheduledEndAt"
+            (ngModelChange)="onEndDateTimeChanged()">
+        </label>
+
+        <label class="full-width">
+          Description
+          <textarea name="description" [(ngModel)]="form.description" rows="3"
+            placeholder="Add meeting description"></textarea>
+        </label>
+
+
+        <!-- Meeting Agenda -->
+        <div class="agenda-form-section full-width">
+          <div class="agenda-form-heading">
+            <div>
+              <h3>Meeting Agenda</h3>
+              <p>Define the topics to be discussed during this meeting.</p>
+            </div>
+            <span class="agenda-count">{{ agendaItems.length }} Items</span>
+          </div>
+
+          <div class="agenda-add-form">
+            <label>
+              Agenda title *
+              <input type="text" [(ngModel)]="newAgendaTitle" name="newAgendaTitle" maxlength="200"
+                placeholder="e.g. Review previous meeting minutes">
+            </label>
+
+            <label>
+              Description
+              <input type="text" [(ngModel)]="newAgendaDescription" name="newAgendaDescription" maxlength="1000"
+                placeholder="Add details about this agenda item">
+            </label>
+
+            <button type="button" class="secondary-button" (click)="addAgendaItem()"
+              [disabled]="!newAgendaTitle.trim()">
+              + Add Agenda
+            </button>
+          </div>
+
+          <div class="agenda-form-list" *ngIf="agendaItems.length">
+            <div class="agenda-form-item" *ngFor="let item of agendaItems; let i = index">
+
+              <div class="agenda-order">{{ i + 1 }}</div>
+
+              <div class="agenda-item-content">
+                <strong>{{ item.agendaTitle }}</strong>
+                <small>{{ item.description || 'No description' }}</small>
+              </div>
+
+              <button type="button" class="delete-action" title="Remove agenda item" (click)="removeAgendaItem(i)">
+                ×
+              </button>
+            </div>
+          </div>
+
+          <div class="agenda-empty" *ngIf="!agendaItems.length">
+            No agenda items added yet. Add the topics for this meeting.
+          </div>
+        </div>
+
+
+        <div class="organizer-note full-width">
+          <span class="organizer-avatar">{{ avatarInitial }}</span>
+          <span><strong>Organizer</strong><small>{{ displayName }}<ng-container *ngIf="displayEmail"> · {{ displayEmail
+                }}</ng-container></small></span>
+          <span class="auto-assigned">Assigned from your CAPS login</span>
+        </div>
+      </div>
+
+      <div class="settings-block">
+        <h3>Meeting settings</h3>
+        <div class="settings-grid">
+          <label class="check-option"><input type="checkbox" name="requireModeration"
+              [(ngModel)]="form.requireModeration"> Require moderation</label>
+          <label class="check-option"><input type="checkbox" name="allowGuestAccess"
+              [(ngModel)]="form.allowGuestAccess"> Allow guest access</label>
+          <label class="check-option"><input type="checkbox" name="allowQuestions" [(ngModel)]="form.allowQuestions">
+            Allow questions</label>
+          <label class="check-option"><input type="checkbox" name="allowVoting" [(ngModel)]="form.allowVoting"> Allow
+            voting</label>
+        </div>
+      </div>
+
+      <div class="modal-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+      <div class="modal-footer">
+        <button type="button" class="secondary-button" (click)="closeForm()" [disabled]="saving">Cancel</button>
+        <button type="submit" class="primary-button" [disabled]="saving || !meetingForm.form.valid">
+          {{ saving ? 'Saving...' : (isEditMode ? 'Save Changes' : 'Create Meeting') }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<!-- Meeting details and activity -->
+<div class="modal-backdrop details-backdrop" *ngIf="selectedMeeting" (click)="closeDetails()">
+  <section class="details-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <div class="eyebrow">MEETING DETAILS</div>
+        <h2>{{ selectedMeeting.title }}</h2>
+      </div>
+      <button type="button" class="close-button" (click)="closeDetails()">×</button>
+    </div>
+
+    <div class="detail-status">
+      <span class="status-pill" [ngClass]="getStatusClass(selectedMeeting.status)">{{ selectedMeeting.status }}</span>
+      <span class="type-pill">{{ selectedMeeting.meetingType }}</span>
+      <span class="detail-code">{{ selectedMeeting.meetingCode }}</span>
+    </div>
+
+    <div class="meeting-link-box">
+      <div class="meeting-link-info">
+        <small>MEETING INVITATION</small>
+        <span>Share the meeting details and joining link with participants.</span>
+      </div>
+
+      <button type="button" class="copy-link-button" [disabled]="insightsLoading"
+        (click)="copyMeetingInvitation(selectedMeeting)">
+
+        <span>⧉</span>
+        {{ insightsLoading ? 'Preparing Details...' : 'Copy Invitation' }}
+      </button>
+    </div>
+    <button class="btn btn-primary" type="button" (click)="openLiveMeeting(selectedMeeting)">
+      Join Meeting
+    </button>
+
+    <small class="copy-link-message" *ngIf="copyLinkMessage">
+      {{ copyLinkMessage }}
+    </small>
+    <p class="detail-description">{{ selectedMeeting.description || 'No description provided.' }}</p>
+
+    <div class="detail-grid">
+      <div><small>Meeting ID</small><strong>{{ selectedMeeting.meetingId }}</strong></div>
+      <div><small>Organization</small><strong>{{ organizationName }}</strong></div>
+      <div><small>Start date</small><strong>{{ formatDate(selectedMeeting.scheduledStartAt) }}</strong></div>
+      <div><small>Start time</small><strong>{{ formatTime(selectedMeeting.scheduledStartAt) }}</strong></div>
+      <div><small>Scheduled end</small><strong>{{ selectedMeeting.scheduledEndAt ?
+          formatDateTime(selectedMeeting.scheduledEndAt) : 'Not specified' }}</strong></div>
+      <div><small>Time zone</small><strong>{{ selectedMeeting.timeZoneId || '—' }}</strong></div>
+      <div><small>Organizer</small><strong>{{ selectedMeeting.createdByName || '—' }}</strong></div>
+      <div><small>Organizer email</small><strong>{{ selectedMeeting.createdByEmail || '—' }}</strong></div>
+      <div><small>Actual start</small><strong>{{ formatDateTime(selectedMeeting.startedAt) }}</strong></div>
+      <div><small>Actual end</small><strong>{{ formatDateTime(selectedMeeting.endedAt) }}</strong></div>
+    </div>
+
+    <div class="detail-settings">
+      <span [class.enabled]="selectedMeeting.allowGuestAccess">Guest access</span>
+      <span [class.enabled]="selectedMeeting.allowQuestions">Questions</span>
+      <span [class.enabled]="selectedMeeting.allowVoting">Voting</span>
+      <span [class.enabled]="selectedMeeting.requireModeration">Moderation</span>
+    </div>
+
+    <div class="activity-section">
+      <div class="activity-heading">
+        <div>
+          <h3>Meeting activity</h3>
+          <p>Live records retrieved for this meeting only.</p>
+        </div>
+        <span class="activity-refresh" *ngIf="insightsLoading">Loading activity…</span>
+      </div>
+
+      <div class="activity-stats">
+        <div><strong>{{ meetingInsights.attendees.length }}</strong><span>Attendees</span></div>
+        <div><strong>{{ meetingInsights.agenda.length }}</strong><span>Agenda items</span></div>
+        <div><strong>{{ meetingInsights.invitations.length }}</strong><span>Invitations</span></div>
+        <div><strong>{{ meetingInsights.questions.length }}</strong><span>Questions</span></div>
+        <div><strong>{{ meetingInsights.answers.length }}</strong><span>Answers</span></div>
+      </div>
+
+      <div class="activity-columns" *ngIf="!insightsLoading">
+        <div class="activity-list">
+          <h4>Participants</h4>
+          <div class="activity-empty" *ngIf="!meetingInsights.attendees.length">No participants found.</div>
+          <div class="activity-item" *ngFor="let attendee of meetingInsights.attendees">
+            <strong>{{ attendee.name || attendee.Name || 'Participant' }}</strong>
+            <span>{{ attendee.role || attendee.Role || attendee.participantType || attendee.ParticipantType ||
+              'Attendee' }}</span>
+            <small>{{ attendee.email || attendee.Email || '' }}</small>
+          </div>
+        </div>
+
+        <div class="activity-list">
+          <h4>Agenda</h4>
+          <div class="activity-empty" *ngIf="!meetingInsights.agenda.length">No agenda items found.</div>
+          <div class="activity-item" *ngFor="let agenda of meetingInsights.agenda">
+            <strong>{{ agenda.agendaTitle || agenda.AgendaTitle }}</strong>
+            <span>{{ agenda.status || agenda.Status || 'Pending' }}</span>
+            <small>{{ agenda.description || agenda.Description || '' }}</small>
+          </div>
+        </div>
+
+        <div class="activity-list">
+          <h4>Invitations</h4>
+          <div class="activity-empty" *ngIf="!meetingInsights.invitations.length">No invitations found.</div>
+          <div class="activity-item" *ngFor="let invitation of meetingInsights.invitations">
+            <strong>{{ invitation.guestName || invitation.GuestName || invitation.email || invitation.Email }}</strong>
+            <span>{{ invitation.invitationStatus || invitation.InvitationStatus || 'Pending' }}</span>
+            <small>{{ invitation.email || invitation.Email }}</small>
+          </div>
+        </div>
+
+        <div class="activity-list">
+          <h4>Questions</h4>
+          <div class="activity-empty" *ngIf="!meetingInsights.questions.length">No questions found.</div>
+          <div class="activity-item" *ngFor="let question of meetingInsights.questions">
+            <strong>{{ question.questionText || question.QuestionText }}</strong>
+            <span>{{ question.status || question.Status || 'Pending' }}</span>
+            <small>Priority: {{ question.priority || question.Priority || 'Normal' }}</small>
+          </div>
+        </div>
+
+        <div class="activity-list">
+          <h4>Answers</h4>
+          <div class="activity-empty" *ngIf="!meetingInsights.answers.length">No answers found.</div>
+          <div class="activity-item" *ngFor="let answer of meetingInsights.answers">
+            <strong>{{ answer.answerText || answer.AnswerText }}</strong>
+            <span>{{ (answer.isOfficialAnswer || answer.IsOfficialAnswer) ? 'Official answer' : 'Answer' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="secondary-button" type="button" (click)="closeDetails()">Close</button>
+      <button class="primary-button" type="button" (click)="closeDetails(); openEditForm(selectedMeeting)">Edit
+        Meeting</button>
+    </div>
+  </section>
+</div>

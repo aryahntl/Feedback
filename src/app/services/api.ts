@@ -213,7 +213,7 @@ export enum OperationType {
 }
 
 export enum keys {
-  tenantName = "CAPS-AI",
+  tenantName = "CAPS.ai",
   SystemInfoID = 'SystemInfoID',
   userInfoID = 'UserInfoID',
   updatedByUser = 'LoggedInUser'

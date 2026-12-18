@@ -28,6 +28,12 @@ import { TicketResponseComponent } from './ticket-response/ticket-response.compo
 import { AgentReportCardComponent } from './agent-report-card/agent-report-card.component';
 import { AnylaticsComponent } from './anylatics/anylatics.component';
 import { CustomWeeklyPendingReportComponent } from './custom-weekly-pending-report/custom-weekly-pending-report.component';
+import { MeetingDashboardComponent } from './meeting-dashboard/meeting-dashboard.component';
+import { LoginComponent } from './login/login.component';
+import { MeetingFooterComponent } from './meeting-footer/meeting-footer.component';
+import { MeetingHeaderComponent } from './meeting-header/meeting-header.component';
+import { MeetingSidebarComponent } from './meeting-sidebar/meeting-sidebar.component';
+import { LiveMeetingComponent } from './live-meeting/live-meeting.component';
 
 
 @NgModule({
@@ -48,7 +54,13 @@ import { CustomWeeklyPendingReportComponent } from './custom-weekly-pending-repo
     TicketResponseComponent,
     AgentReportCardComponent,
     AnylaticsComponent,
-    CustomWeeklyPendingReportComponent
+    CustomWeeklyPendingReportComponent,
+    MeetingDashboardComponent,
+    LoginComponent,
+    MeetingFooterComponent,
+    MeetingHeaderComponent,
+    MeetingSidebarComponent,
+    LiveMeetingComponent
   ],
   imports: [
     BrowserModule,
