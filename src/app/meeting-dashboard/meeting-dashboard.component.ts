@@ -332,7 +332,7 @@ export class MeetingDashboardComponent implements OnInit {
         Description: item.description || null,
         DisplayOrder: index + 1,
         Status: item.status || 'Pending',
-        PresenterAttendeeId: item.presenterAttendeeId || null,
+        PresenterAttendeeId: Number(item.presenterAttendeeId),
         CreatedAt: new Date().toISOString(),
         UpdatedAt: new Date().toISOString()
       };

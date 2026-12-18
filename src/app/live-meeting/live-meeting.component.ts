@@ -171,20 +171,24 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
     }
 
     const now = new Date().toISOString();
+    const sqlDefaultDate = '1753-01-01T00:00:00';
 
     const payload = {
       MeetingId: this.meeting.meetingId,
       ParticipantType: 'Registered',
       ExternalUserId: externalUserId,
-      Name: participant.name || '',
+      Name: participant.name || 'Unknown Participant',
       Email: participant.email || null,
       Organization: participant.organizationName || null,
       Role: 'Attendee',
+
       JoinedAt: now,
-      LastSeenAt: null,
-      LeftAt: null,
+      LastSeenAt: sqlDefaultDate,
+      LeftAt: sqlDefaultDate,
+
       SessionTokenHash: null,
-      SessionTokenExpiresAt: null,
+      SessionTokenExpiresAt: sqlDefaultDate,
+
       CreatedAt: now
     };
 
