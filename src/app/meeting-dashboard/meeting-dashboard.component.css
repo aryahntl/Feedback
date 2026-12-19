@@ -6432,3 +6432,63 @@ tbody tr:hover { background: #f2f7ff; }
 .activity-stats span, .activity-item span { color: #71849a; }
 :host button:focus-visible, :host input:focus-visible, :host select:focus-visible, :host textarea:focus-visible { outline: 3px solid rgba(37,99,235,.34); outline-offset: 2px; }
 @media(max-width:760px) { .content { padding: 22px 15px 30px; } .page-heading h1 { font-size: 28px; } .panel-heading { padding: 17px; } }
+
+
+/* Agenda presenter assignment - EmployeeID based */
+.agenda-form-item {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.agenda-presenter-field {
+  display: flex;
+  flex: 0 1 230px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 190px;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.agenda-presenter-field select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 34px 8px 11px;
+  border: 1px solid #dbe3ef;
+  border-radius: 9px;
+  background: #fff;
+  color: #1e293b;
+  font: inherit;
+  font-weight: 500;
+  outline: none;
+}
+
+.agenda-presenter-field select:focus {
+  border-color: #647ce8;
+  box-shadow: 0 0 0 3px rgba(100, 124, 232, .12);
+}
+
+.agenda-presenter-field select:disabled {
+  cursor: not-allowed;
+  background: #f8fafc;
+}
+
+.agenda-presenter-field small,
+.agenda-presenter-summary {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .agenda-form-item {
+    align-items: stretch;
+  }
+
+  .agenda-item-content,
+  .agenda-presenter-field {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}

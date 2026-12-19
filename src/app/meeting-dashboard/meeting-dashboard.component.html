@@ -242,7 +242,25 @@
               <div class="agenda-item-content">
                 <strong>{{ item.agendaTitle }}</strong>
                 <small>{{ item.description || 'No description' }}</small>
+                <small class="agenda-presenter-summary">Presenter: {{ getPresenterName(item.presenterAttendeeId) }}</small>
               </div>
+
+              <label class="agenda-presenter-field">
+                Presenter
+                <select [(ngModel)]="item.presenterAttendeeId" [ngModelOptions]="{standalone: true}"
+                  [disabled]="presenterEmployeesLoading || !presenterEmployees.length">
+                  <option [ngValue]="null">Select employee</option>
+                  <option *ngFor="let employee of presenterEmployees"
+                    [ngValue]="employee.employeeID !== undefined ? employee.employeeID : employee.EmployeeID">
+                    {{ employee.fullName || employee.FullName }}
+                    <ng-container *ngIf="employee.employeeCode || employee.EmployeeCode">
+                      ({{ employee.employeeCode || employee.EmployeeCode }})
+                    </ng-container>
+                  </option>
+                </select>
+                <small *ngIf="presenterEmployeesLoading">Loading employees...</small>
+                <small *ngIf="!presenterEmployeesLoading && !presenterEmployees.length">No employees available.</small>
+              </label>
 
               <button type="button" class="delete-action" title="Remove agenda item" (click)="removeAgendaItem(i)">
                 ×

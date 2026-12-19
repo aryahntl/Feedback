@@ -26,23 +26,27 @@ export class AuthService {
 
   login(userName, password) {
     this.isUserLoggedIn = false;
-    var body = { userid: userName, password: password };
-    return this.Api.postUrlData("vedantalogin?userName=" + userName + '&'+"password=" + password, null)
-      .pipe(map(user => {
-        // store user details and jwt token in local storage to keep user logged in between page refreshes
-         //console.log(user);
-        var vedantaUser = user as User;
-        if (vedantaUser.token.length > 10) {
-          localStorage.setItem('currentUser', JSON.stringify(user));
-          this.currentUserSubject.next(vedantaUser);
+    return this.Api.postUrlData("vedantalogin?userName=" + userName + '&' + "password=" + password, null)
+      .pipe(map(response => {
+        // Response now carries every org/role Membership this login matches
+        // (see CapsAI_Login / GenerateJSONWebToken), not a single flat user -
+        // we only know the JWT is valid here, we don't yet know which
+        // membership to broadcast as currentUser. That happens in
+        // setActiveMembership() once the caller has resolved one.
+        var loginResult = response as any;
+        if (loginResult.token && loginResult.token.length > 10) {
           this.isUserLoggedIn = true;
         }
-        /*console.log(vedantaUser);*/
-        return user;
+        return response;
       }));
-    
   }
-    setActiveMembership(membership: any) {
+
+  // Called once the calling component has resolved which Memberships[] entry
+  // to use (automatically when there's exactly one, or after a picker when
+  // there's more than one). Builds the flat, User-shaped object every other
+  // component already reads via currentUser, and is the single place that
+  // shape gets assembled from a chosen membership.
+  setActiveMembership(membership: any) {
     const user: any = {
       token: localStorage.getItem('jwttoken'),
       UserInfoID: membership.UserInfoID,
@@ -101,11 +105,10 @@ export class AuthService {
       localStorage.removeItem('currentLocationID');
       localStorage.removeItem('currentLocationName');
       localStorage.removeItem('OrganizationList');
-      this.currentUserSubject.next(null); 
+      localStorage.removeItem('Memberships');
+      this.currentUserSubject.next(null);
       this.orgService.setGlobalOrganization(null, null, null, null, null, null);
     }
-
-
 
   public get currentUserValue(): User {
     return this.currentUserSubject.value;

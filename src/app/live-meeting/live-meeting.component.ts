@@ -1,7 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Api } from '../services/api';
-import { AuthService } from '../services/auth.service';
 import { Subscription, interval } from 'rxjs';
 
 interface MeetingInfo {
@@ -31,8 +30,7 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
     updateQuestion: 'MeetingQuestionUpdate',
     insertAnswer: 'MeetingQuestionAnswerInsert',
     endMeeting: 'MeetingUpdateStatus',
-    emailHistory: 'MeetingEmailLogSelectAllByMeetingID',
-    customerLookup: 'MeetingCustomerLookupByEmailAndPhone'
+    emailHistory: 'MeetingEmailLogSelectAllByMeetingID'
   };
 
   meetingAttendeeUserId: number = 0;
@@ -40,11 +38,12 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
   meeting: MeetingInfo | null = null;
   isOrganizer = false;
   joined = false;
-  participantType: 'customer' | 'employee' = 'customer';
-  participantEmail = '';
-  participantPhone = '';
-  employeeUsername = '';
-  employeePassword = '';
+  participantType: 'guest' | 'employee' = 'guest';
+
+  guestName = '';
+  guestEmail = '';
+  guestPhone = '';
+  guestOrganization = '';
   participant: any = null;
   participantLoading = false;
   participantError = '';
@@ -74,8 +73,7 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
 
   constructor(
     private route: ActivatedRoute,
-    private api: Api,
-    private authService: AuthService
+    private api: Api
   ) { }
 
   ngOnInit(): void {
@@ -150,8 +148,211 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
       this.participantFound = false;
     }
   }
+  private readStoredObject(key: string): any {
+    try {
+      return JSON.parse(
+        localStorage.getItem(key) ||
+        sessionStorage.getItem(key) ||
+        '{}'
+      ) || {};
+    } catch (e) {
+      return {};
+    }
+  }
 
+  private initializeAuthenticatedEmployee(): void {
 
+    if (this.joined || this.participant) {
+      return;
+    }
+
+    const currentUser = this.readStoredObject('currentUser');
+
+    const membership =
+      this.readStoredObject('currentMembership');
+
+    const loginType = String(
+      membership.LoginType ||
+      membership.loginType ||
+      currentUser.LoginType ||
+      currentUser.loginType ||
+      ''
+    ).toLowerCase();
+
+    // Do not treat a logged-in CAPS customer as an employee.
+    if (loginType === 'customer') {
+      return;
+    }
+
+    const profile = Object.assign(
+      {},
+      currentUser,
+      membership
+    );
+
+    const externalUserId = String(
+      profile.ExternalUserId ||
+      profile.externalUserId ||
+      profile.UserInfoID ||
+      profile.userInfoID ||
+      profile.UserID ||
+      profile.userID ||
+      profile.EmployeeID ||
+      profile.employeeID ||
+      ''
+    );
+
+    // No valid CAPS employee session.
+    if (!externalUserId) {
+      return;
+    }
+
+    const name =
+      profile.UserName ||
+      profile.userName ||
+      profile.FullName ||
+      profile.fullName ||
+      profile.Name ||
+      profile.name ||
+      '';
+
+    const email =
+      profile.EmailID ||
+      profile.emailID ||
+      profile.Email ||
+      profile.email ||
+      '';
+
+    // Do not silently create an incomplete employee attendee.
+    if (!name || !email) {
+      this.participantError =
+        'Unable to retrieve your complete CAPS employee profile. Please contact the administrator.';
+      return;
+    }
+
+    this.participantType = 'employee';
+
+    this.participant = {
+      participantType: 'Employee',
+
+      participantId:
+        profile.EmployeeID ||
+        profile.employeeID ||
+        profile.UserInfoID ||
+        profile.userInfoID ||
+        profile.UserID ||
+        profile.userID ||
+        0,
+
+      externalUserId: externalUserId,
+
+      meetingAttendeeUserId: 0,
+
+      name: name,
+      email: email,
+
+      phoneNumber:
+        profile.PhoneNumber ||
+        profile.phoneNumber ||
+        '',
+
+      organizationID:
+        profile.OrganizationID ||
+        profile.organizationID ||
+        localStorage.getItem('currentOrgID') ||
+        0,
+
+      organizationName:
+        profile.OrganizationName ||
+        profile.organizationName ||
+        localStorage.getItem('currentOrgName') ||
+        '',
+
+      canAnswerQuestions:
+        profile.CanAnswerQuestions === true ||
+        profile.canAnswerQuestions === true
+    };
+
+    this.participantFound = true;
+
+    // Automatically register and join the meeting.
+    this.joinMeeting();
+  }
+
+  joinAsGuest(): void {
+
+    this.participantError = '';
+
+    const name = (this.guestName || '').trim();
+    const email = (this.guestEmail || '').trim();
+    const phone = (this.guestPhone || '').trim();
+    const organization = (this.guestOrganization || '').trim();
+
+    if (!name || !email || !phone || !organization) {
+      this.participantError =
+        'Please fill in all the required details.';
+      return;
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(email)) {
+      this.participantError =
+        'Please enter a valid email address.';
+      return;
+    }
+
+    if (!/^[0-9+\-\s()]{7,20}$/.test(phone)) {
+      this.participantError =
+        'Please enter a valid phone number.';
+      return;
+    }
+
+    if (!this.meeting) {
+      this.participantError =
+        'Meeting information is not available.';
+      return;
+    }
+
+    if (this.meeting.allowGuestAccess === false) {
+      this.participantError =
+        'Guest access is disabled for this meeting.';
+      return;
+    }
+
+    // Generate a unique meeting-specific guest identity.
+    const guestId =
+      'GUEST-' +
+      this.meeting.meetingId +
+      '-' +
+      Date.now() +
+      '-' +
+      Math.floor(Math.random() * 1000000);
+
+    this.participant = {
+
+      participantType: 'Guest',
+
+      participantId: 0,
+
+      externalUserId: guestId,
+
+      meetingAttendeeUserId: 0,
+
+      name: name,
+      email: email,
+      phoneNumber: phone,
+
+      organizationID: 0,
+      organizationName: organization,
+
+      canAnswerQuestions: false
+    };
+
+    this.participantType = 'guest';
+
+    this.joinMeeting();
+  }
 
   registerMeetingAttendee(participant: any): void {
     if (!this.meeting || !participant) {
@@ -175,7 +376,10 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
 
     const payload = {
       MeetingId: this.meeting.meetingId,
-      ParticipantType: 'Registered',
+      ParticipantType:
+        participant.participantType === 'Guest'
+          ? 'Guest'
+          : 'Registered',
       ExternalUserId: externalUserId,
       Name: participant.name || 'Unknown Participant',
       Email: participant.email || null,
@@ -277,270 +481,6 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
     );
   }
 
-
-
-  lookupCustomer(): void {
-    this.participantError = '';
-
-    const email = (this.participantEmail || '').trim();
-    const phone = (this.participantPhone || '').trim();
-
-    if (!email || !phone) {
-      this.participantError =
-        'Enter both registered email and phone number.';
-      return;
-    }
-
-    this.participantLoading = true;
-
-    this.api.postUrlData(this.endpoints.customerLookup, {
-      MeetingCode: this.meetingCode,
-      Email: email,
-      PhoneNumber: phone
-    }).subscribe(
-      (res: any) => {
-        const customer = this.unwrapOne(res, [
-          'customer',
-          'Customer',
-          'customerDetails',
-          'CustomerDetails',
-          'customerList',
-          'CustomerList'
-        ]);
-
-        this.participantLoading = false;
-
-        if (!customer) {
-          this.participantFound = false;
-          this.participant = null;
-
-          this.participantError =
-            'No customer was found with this email and phone number.';
-          return;
-        }
-
-        const customerId =
-          customer.customerID ||
-          customer.CustomerID ||
-          customer.customerId ||
-          customer.CustomerId;
-
-        const externalUserId =
-          customer.externalUserId ||
-          customer.ExternalUserId ||
-          (customerId !== undefined && customerId !== null
-            ? String(customerId)
-            : '');
-
-        if (!externalUserId) {
-          this.participantFound = false;
-          this.participant = null;
-          this.participantError =
-            'Customer CAPS external identity was not returned.';
-          return;
-        }
-
-        this.participant = {
-          participantType: 'Customer',
-          participantId: customerId || 0,
-          userId: customerId || 0,
-          externalUserId: String(externalUserId),
-
-          meetingAttendeeUserId: 0,
-
-          name: customer.name || customer.Name || '',
-          email: customer.email || customer.Email || email,
-          phoneNumber:
-            customer.phoneNumber ||
-            customer.PhoneNumber ||
-            phone,
-
-          organizationID:
-            customer.organizationID ||
-            customer.OrganizationID ||
-            0,
-
-          organizationName:
-            customer.organizationName ||
-            customer.OrganizationName ||
-            '',
-
-          canAnswerQuestions: false
-        };
-
-        this.participantFound = true;
-      },
-      (err: any) => {
-        this.participantLoading = false;
-
-        this.participantError = this.getError(
-          err,
-          'Customer lookup failed. The customer lookup API may not be configured.'
-        );
-      }
-    );
-  }
-
-
-
-  loginEmployee(): void {
-    this.participantError = '';
-
-    if (!this.employeeUsername.trim() || !this.employeePassword) {
-      this.participantError =
-        'Enter your CAPS username and password.';
-      return;
-    }
-
-    this.participantLoading = true;
-
-    this.authService.login(
-      this.employeeUsername.trim(),
-      this.employeePassword
-    ).subscribe(
-      (res: any) => {
-        this.participantLoading = false;
-
-        const token = res && (
-          res.token ||
-          res.Token ||
-          res.access_token
-        );
-
-        if (token) {
-          sessionStorage.setItem('capsToken', token);
-        }
-
-        const memberships = res && (
-          res.memberships ||
-          res.Memberships ||
-          res.membershipList ||
-          res.MembershipList
-        );
-
-        const membership = Array.isArray(memberships)
-          ? memberships[0]
-          : (res && (
-            res.currentMembership ||
-            res.CurrentMembership ||
-            res.membership ||
-            res.Membership
-          ));
-
-        if (membership) {
-          sessionStorage.setItem(
-            'currentMembership',
-            JSON.stringify(membership)
-          );
-
-          this.detectOrganizer();
-        }
-
-        const profile = membership ||
-          (res && (res.user || res.User)) ||
-          res || {};
-
-        const externalUserId = String(
-          profile.ExternalUserId ||
-          profile.externalUserId ||
-          profile.UserInfoID ||
-          profile.userInfoID ||
-          profile.UserID ||
-          profile.userID ||
-          profile.EmployeeID ||
-          profile.employeeID ||
-          ''
-        );
-
-        this.participant = {
-          participantType: 'Employee',
-
-          participantId:
-            profile.EmployeeID ||
-            profile.employeeID ||
-            profile.UserInfoID ||
-            profile.userInfoID ||
-            profile.UserID ||
-            profile.userID ||
-            0,
-
-          userId:
-            profile.EmployeeID ||
-            profile.employeeID ||
-            profile.UserInfoID ||
-            profile.userInfoID ||
-            profile.UserID ||
-            profile.userID ||
-            0,
-
-          externalUserId: externalUserId,
-
-          meetingAttendeeUserId: 0,
-
-          name:
-            profile.UserName ||
-            profile.userName ||
-            profile.FullName ||
-            profile.fullName ||
-            profile.Name ||
-            profile.name ||
-            '',
-
-          email:
-            profile.EmailID ||
-            profile.emailID ||
-            profile.Email ||
-            profile.email ||
-            this.employeeUsername,
-
-          phoneNumber:
-            profile.PhoneNumber ||
-            profile.phoneNumber ||
-            '',
-
-          organizationID:
-            profile.OrganizationID ||
-            profile.organizationID ||
-            0,
-
-          organizationName:
-            profile.OrganizationName ||
-            profile.organizationName ||
-            '',
-
-          canAnswerQuestions:
-            profile.CanAnswerQuestions === true ||
-            profile.canAnswerQuestions === true
-        };
-
-        if (!this.participant.externalUserId) {
-          this.participantError =
-            'CAPS login succeeded, but the external user identity was not returned.';
-          this.participant = null;
-          return;
-        }
-
-        if (!this.participant.name && !this.participant.email) {
-          this.participantError =
-            'CAPS login succeeded but the employee profile was not returned.';
-          this.participant = null;
-          return;
-        }
-
-        this.participantFound = true;
-      },
-      (err: any) => {
-        this.participantLoading = false;
-
-        this.participantError = this.getError(
-          err,
-          'CAPS employee login failed. Check your credentials.'
-        );
-      }
-    );
-  }
-
-
   joinMeeting(): void {
     if (!this.meeting || !this.participant) {
       this.participantError =
@@ -579,6 +519,7 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
 
 
   leaveParticipantSession(): void {
+
     sessionStorage.removeItem(this.participantStorageKey());
 
     this.participant = null;
@@ -587,18 +528,15 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
     this.participantFound = false;
     this.joined = false;
 
-    this.participantEmail = '';
-    this.participantPhone = '';
+    this.guestName = '';
+    this.guestEmail = '';
+    this.guestPhone = '';
+    this.guestOrganization = '';
 
-    this.employeeUsername = '';
-    this.employeePassword = '';
-
-    this.questionText = '';
     this.participantError = '';
     this.error = '';
     this.notice = '';
   }
-
 
   canAnswerQuestions(): boolean {
     return this.isOrganizer ||
@@ -680,9 +618,17 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
       }
 
       this.meeting = this.normalizeMeeting(row);
-      this.detectOrganizer();
+
       this.restoreJoinedParticipant();
+
+      this.detectOrganizer();
+
       this.loading = false;
+
+      if (!this.joined) {
+        this.initializeAuthenticatedEmployee();
+      }
+
       this.refreshActivity(true);
     }, (err: any) => {
       this.error = this.getError(

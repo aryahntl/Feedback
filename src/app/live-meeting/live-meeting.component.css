@@ -12,6 +12,49 @@
     flex-direction: column
 }
 
+.entry-form input {
+    width: 100%;
+    height: 45px;
+    box-sizing: border-box;
+    border: 1px solid #dce2eb;
+    border-radius: 9px;
+    padding: 11px 12px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.entry-form input:focus {
+    border-color: #315fd2;
+    box-shadow: 0 0 0 3px rgba(49, 95, 210, .10);
+}
+
+.entry-form label {
+    display: grid;
+    gap: 7px;
+}
+
+.entry-card {
+    max-height: calc(100vh - 36px);
+    overflow-y: auto;
+}
+
+@media (max-width: 480px) {
+    .entry-overlay {
+        padding: 10px;
+        align-items: center;
+    }
+
+    .entry-card {
+        padding: 22px 16px;
+        border-radius: 15px;
+    }
+
+    .entry-heading h1 {
+        font-size: 21px;
+    }
+}
+
 .topbar {
     display: flex;
     align-items: center;

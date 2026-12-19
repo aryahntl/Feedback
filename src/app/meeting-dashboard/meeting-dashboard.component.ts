@@ -43,6 +43,8 @@ export class MeetingDashboardComponent implements OnInit {
 
   agendaItems: any[] = [];
   originalAgendaIds: number[] = [];
+  presenterEmployees: any[] = [];
+  presenterEmployeesLoading = false;
 
   newAgendaTitle = '';
   newAgendaDescription = '';
@@ -270,6 +272,18 @@ export class MeetingDashboardComponent implements OnInit {
     this.newAgendaDescription = '';
   }
 
+  getPresenterName(employeeId: any): string {
+    if (employeeId === null || employeeId === undefined || employeeId === '') {
+      return 'No presenter assigned';
+    }
+
+    const selected = this.presenterEmployees.find((employee: any) =>
+      Number(employee.employeeID !== undefined ? employee.employeeID : employee.EmployeeID) === Number(employeeId)
+    );
+
+    return selected ? (selected.fullName || selected.FullName || 'Employee') : ('Employee #' + employeeId);
+  }
+
   removeAgendaItem(index: number): void {
     if (index < 0 || index >= this.agendaItems.length) {
       return;
@@ -332,7 +346,10 @@ export class MeetingDashboardComponent implements OnInit {
         Description: item.description || null,
         DisplayOrder: index + 1,
         Status: item.status || 'Pending',
-        PresenterAttendeeId: Number(item.presenterAttendeeId),
+        // This field stores Employee.EmployeeID (not MeetingAttendee.UserId).
+      PresenterAttendeeId: item.presenterAttendeeId !== null && item.presenterAttendeeId !== undefined && item.presenterAttendeeId !== ''
+        ? Number(item.presenterAttendeeId)
+        : null,
         CreatedAt: new Date().toISOString(),
         UpdatedAt: new Date().toISOString()
       };
@@ -581,6 +598,7 @@ export class MeetingDashboardComponent implements OnInit {
   }
 
   private loadEmployeeDetails(): void {
+    this.presenterEmployeesLoading = true;
     this.api.postUrlData(
       'EmployeeSelectAllByOrganizationID?organizationID=' + encodeURIComponent(String(this.organizationID)),
       {}
@@ -588,6 +606,16 @@ export class MeetingDashboardComponent implements OnInit {
       (response: any) => {
         const rows = response && (response.employeeList || response.EmployeeList);
         const employees = Array.isArray(rows) ? rows : [];
+
+        // PresenterAttendeeId is intentionally populated with EmployeeID.
+        this.presenterEmployees = employees.filter((item: any) => {
+          const active = item.isActive !== undefined ? item.isActive : item.IsActive;
+          return active === undefined || active === null || active === true || active === 1 || active === '1';
+        }).sort((a: any, b: any) => {
+          const aName = String(a.fullName || a.FullName || '').toLowerCase();
+          const bName = String(b.fullName || b.FullName || '').toLowerCase();
+          return aName.localeCompare(bName);
+        });
 
         let employee = employees.find((item: any) =>
           Number(item.employeeID !== undefined ? item.employeeID : item.EmployeeID) === this.employeeID
@@ -600,6 +628,7 @@ export class MeetingDashboardComponent implements OnInit {
           );
         }
 
+        this.presenterEmployeesLoading = false;
         this.loggedInEmployee = employee || null;
         this.employeePhotoUrl = employee ? this.resolveEmployeePhoto(employee) : '';
 
@@ -613,6 +642,8 @@ export class MeetingDashboardComponent implements OnInit {
         }
       },
       (error: any) => {
+        this.presenterEmployeesLoading = false;
+        this.presenterEmployees = [];
         console.error('Employee lookup failed:', error);
         this.profileMessage = 'Login profile loaded; employee details could not be retrieved.';
       }

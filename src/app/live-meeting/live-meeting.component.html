@@ -22,54 +22,108 @@
   <div class="loading-state" *ngIf="!loading && !meeting">Meeting could not be loaded. Check the meeting link or ask the
     organizer.</div>
 
-  <div class="entry-overlay" *ngIf="meeting && !joined">
-    <section class="entry-card">
-      <div class="entry-heading"><span class="entry-kicker">MEETING ACCESS</span>
-        <h1>{{ meeting.title }}</h1>
-        <p>{{ meetingCode }} · {{ meeting.status }}</p>
+
+<div class="entry-overlay" *ngIf="meeting && !joined">
+  <section class="entry-card">
+
+    <div class="entry-heading">
+      <span class="entry-kicker">MEETING ACCESS</span>
+      <h1>{{ meeting.title }}</h1>
+      <p>{{ meetingCode }} · {{ meeting.status }}</p>
+    </div>
+
+    <!-- Already authenticated CAPS employee -->
+    <div class="participant-preview"
+         *ngIf="participantType === 'employee' && participant">
+
+      <div class="profile-avatar">
+        {{ (participant.name || 'U').charAt(0).toUpperCase() }}
       </div>
-      <div class="entry-tabs">
-        <button type="button" [class.active]="participantType === 'customer'"
-          (click)="participantType = 'customer'; participantFound = false; participant = null; participantError = ''">Customer</button>
-        <button type="button" [class.active]="participantType === 'employee'"
-          (click)="participantType = 'employee'; participantFound = false; participant = null; participantError = ''">CAPS
-          Employee</button>
-      </div>
-      <div class="entry-form" *ngIf="participantType === 'customer' && !participantFound">
-        <h2>Join as a customer</h2>
-        <p>Enter the phone number and email registered in CAPS. No password is required.</p>
-        <label>Registered email<input type="email" name="participantEmail" [(ngModel)]="participantEmail"
-            placeholder="name@example.com" autocomplete="email"></label>
-        <label>Registered phone number<input type="tel" name="participantPhone" [(ngModel)]="participantPhone"
-            placeholder="Enter phone number" autocomplete="tel"></label>
-        <button class="primary-btn full-button" type="button" [disabled]="participantLoading"
-          (click)="lookupCustomer()">{{ participantLoading ? 'Checking CAPS records…' : 'Find my details' }}</button>
-      </div>
-      <div class="entry-form" *ngIf="participantType === 'employee' && !participantFound">
-        <h2>Join as a CAPS employee</h2>
-        <p>Sign in using your existing CAPS account.</p>
-        <label>CAPS username / email<input type="text" name="employeeUsername" [(ngModel)]="employeeUsername"
-            placeholder="Enter CAPS username" autocomplete="username"></label>
-        <label>Password<input type="password" name="employeePassword" [(ngModel)]="employeePassword"
-            placeholder="Enter CAPS password" autocomplete="current-password"></label>
-        <button class="primary-btn full-button" type="button" [disabled]="participantLoading"
-          (click)="loginEmployee()">{{ participantLoading ? 'Signing in…' : 'Sign in with CAPS' }}</button>
-      </div>
-      <div class="participant-preview" *ngIf="participantFound && participant">
-        <div class="profile-avatar">{{ (participant.name || 'U').charAt(0).toUpperCase() }}</div><span
-          class="verified-label">DETAILS FOUND IN CAPS</span>
-        <h2>{{ participant.name || 'CAPS participant' }}</h2>
-        <p>{{ participant.email }}</p>
-        <p>{{ participant.phoneNumber }}</p>
-        <p *ngIf="participant.organizationName">{{ participant.organizationName }}</p>
-        <button class="primary-btn full-button" type="button" (click)="joinMeeting()">Join Meeting</button>
-        <button class="text-button" type="button" (click)="participantFound = false; participant = null">Use another
-          account</button>
-      </div>
-      <div class="entry-error" *ngIf="participantError">{{ participantError }}</div>
-      <div class="entry-footnote">Your details are used to identify you in this meeting.</div>
-    </section>
-  </div>
+
+      <span class="verified-label">CAPS EMPLOYEE VERIFIED</span>
+
+      <h2>Welcome, {{ participant.name }}</h2>
+      <p>{{ participant.email }}</p>
+      <p>{{ participant.phoneNumber }}</p>
+      <p>{{ participant.organizationName }}</p>
+
+      <button class="primary-btn full-button"
+              type="button"
+              [disabled]="busy"
+              (click)="joinMeeting()">
+        {{ busy ? 'Joining meeting...' : 'Join Meeting' }}
+      </button>
+    </div>
+
+    <!-- Public guest access -->
+    <div class="entry-form"
+         *ngIf="participantType === 'guest'">
+
+      <h2>Join as a guest</h2>
+
+      <p>
+        Enter your details below to participate in this meeting.
+        No CAPS account or password is required.
+      </p>
+
+      <label>
+        Full name
+        <input type="text"
+               name="guestName"
+               [(ngModel)]="guestName"
+               placeholder="Enter your full name"
+               autocomplete="name">
+      </label>
+
+      <label>
+        Email address
+        <input type="email"
+               name="guestEmail"
+               [(ngModel)]="guestEmail"
+               placeholder="name@example.com"
+               autocomplete="email">
+      </label>
+
+      <label>
+        Phone number
+        <input type="tel"
+               name="guestPhone"
+               [(ngModel)]="guestPhone"
+               placeholder="Enter phone number"
+               autocomplete="tel">
+      </label>
+
+      <label>
+        Organization
+        <input type="text"
+               name="guestOrganization"
+               [(ngModel)]="guestOrganization"
+               placeholder="Enter organization name"
+               autocomplete="organization">
+      </label>
+
+      <button class="primary-btn full-button"
+              type="button"
+              [disabled]="participantLoading || busy"
+              (click)="joinAsGuest()">
+        {{ participantLoading || busy
+           ? 'Joining meeting...'
+           : 'Join Meeting' }}
+      </button>
+
+    </div>
+
+    <div class="entry-error" *ngIf="participantError">
+      {{ participantError }}
+    </div>
+
+    <div class="entry-footnote">
+      Your details are used to identify you in this meeting.
+    </div>
+
+  </section>
+</div>
+
 
   <main class="workspace" *ngIf="meeting && joined">
     <section class="panel questions-panel">
