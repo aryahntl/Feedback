@@ -5,8 +5,12 @@ import { Subscription, interval } from 'rxjs';
 
 interface MeetingInfo {
   meetingId: number;
+  organizationID?: number;
   meetingCode: string;
   title: string;
+  description?: string;
+  meetingType?: string;
+  createdByEmail?: string;
   status: string;
   scheduledStartAt?: string;
   scheduledEndAt?: string;
@@ -23,14 +27,13 @@ interface MeetingInfo {
 })
 export class LiveMeetingComponent implements OnInit, OnDestroy {
   private readonly endpoints = {
-    meetingByCode: 'MeetingsSelectAllByQuery',
-    questionsByMeeting: 'MeetingQuestionsSelectAllByQuery?Query=',
-    answersByMeeting: 'MeetingQuestionAnswersSelectAllByQuery?Query=',
+    meetingsAll: 'MeetingSelectAll',
+    attendeesInsert: 'MeetingAttendeeInsert',
+    attendeesByMeeting: 'MeetingAttendeeSelectAllByMeetingID?meetingId=',
+    questionsByMeeting: 'MeetingQuestionSelectAllByMeetingID?meetingId=',
     submitQuestion: 'MeetingQuestionInsert',
     updateQuestion: 'MeetingQuestionUpdate',
-    insertAnswer: 'MeetingQuestionAnswerInsert',
-    endMeeting: 'MeetingUpdateStatus',
-    emailHistory: 'MeetingEmailLogSelectAllByMeetingID'
+    updateMeeting: 'MeetingUpdate'
   };
 
   meetingAttendeeUserId: number = 0;
@@ -61,6 +64,7 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
 
   questions: any[] = [];
   answers: any[] = [];
+  attendees: any[] = [];
   emailHistory: any[] = [];
   currentQuestion: any = null;
   speakingSeconds = 0;
@@ -82,21 +86,21 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
     this.detectOrganizer();
     this.loadMeeting();
 
-    // // Polling fallback until a SignalR meeting hub is configured.
-    // this.refreshSubscription = interval(3000).subscribe(() => {
-    //   if (this.meeting && !this.isMeetingEnded()) {
-    //     this.refreshActivity(false);
-    //   }
-    // });
+    // Polling keeps the question queue synchronized until SignalR is introduced.
+    this.refreshSubscription = interval(4000).subscribe(() => {
+      if (this.meeting && this.joined && !this.isMeetingEnded()) {
+        this.refreshActivity(false);
+      }
+    });
 
-    // this.timerSubscription = interval(1000).subscribe(() => {
-    //   if (this.currentQuestion && this.currentQuestion._startedAt) {
-    //     this.speakingSeconds = Math.max(
-    //       0,
-    //       Math.floor((Date.now() - this.currentQuestion._startedAt) / 1000)
-    //     );
-    //   }
-    // });
+    this.timerSubscription = interval(1000).subscribe(() => {
+      if (this.currentQuestion && this.currentQuestion._startedAt) {
+        this.speakingSeconds = Math.max(
+          0,
+          Math.floor((Date.now() - this.currentQuestion._startedAt) / 1000)
+        );
+      }
+    });
   }
 
   ngOnDestroy(): void {
@@ -360,124 +364,62 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const externalUserId = String(
-      participant.externalUserId ||
-      participant.ExternalUserId ||
-      ''
-    ).trim();
-
+    const externalUserId = String(participant.externalUserId || '').trim();
     if (!externalUserId) {
-      this.error = 'CAPS ExternalUserId is missing from the participant profile.';
+      this.error = 'Participant identity is missing.';
       return;
     }
 
-    const now = new Date().toISOString();
-    const sqlDefaultDate = '1753-01-01T00:00:00';
-
     const payload = {
       MeetingId: this.meeting.meetingId,
-      ParticipantType:
-        participant.participantType === 'Guest'
-          ? 'Guest'
-          : 'Registered',
+      ParticipantType: participant.participantType === 'Guest' ? 'Guest' : 'Registered',
       ExternalUserId: externalUserId,
       Name: participant.name || 'Unknown Participant',
       Email: participant.email || null,
       Organization: participant.organizationName || null,
-      Role: 'Attendee',
-
-      JoinedAt: now,
-      LastSeenAt: sqlDefaultDate,
-      LeftAt: sqlDefaultDate,
-
-      SessionTokenHash: null,
-      SessionTokenExpiresAt: sqlDefaultDate,
-
-      CreatedAt: now
+      Role: this.isOrganizer ? 'Organizer' : 'Attendee',
+      DateJoined: new Date().toISOString(),
+      SessionTokenExpire: null,
+      DateAdded: new Date().toISOString(),
+      DateModified: null,
+      UpdatedByUser: participant.name || 'Meeting User'
     };
 
     this.busy = true;
     this.error = '';
 
-    this.api.postUrlData('MeetingAttendeesInsert', payload).subscribe(
-
+    this.api.postUrlData(this.endpoints.attendeesInsert, payload).subscribe(
       (response: any) => {
-
-        console.log('MeetingAttendeeInsert response:', response);
-
-        // Support different API response formats.
-        const attendeeUserId = Number(
+        const attendeeId = Number(
           typeof response === 'number' || typeof response === 'string'
             ? response
             : response && (
-              response.MeetingAttendeeID ||
-              response.MeetingAttendeeId ||
-              response.AttendeeID ||
-              response.AttendeeId ||
-              response.UserId ||
-              response.userId ||
-              response.Result ||
-              response.result ||
-              response.Data ||
-              response.data
+              response.MeetingAttendeeId || response.meetingAttendeeId ||
+              response.MeetingAttendeeID || response.meetingAttendeeID ||
+              response.Result || response.result || response.Data || response.data
             )
         );
 
-        if (!attendeeUserId || attendeeUserId <= 0) {
+        if (!attendeeId || attendeeId <= 0) {
           this.busy = false;
-          this.error =
-            'Attendee registration response did not contain a valid ID. Check console.';
+          this.error = 'Attendee registration did not return MeetingAttendeeId.';
           return;
         }
 
-        this.meetingAttendeeUserId = attendeeUserId;
-        this.participant.meetingAttendeeUserId = attendeeUserId;
-
+        this.meetingAttendeeUserId = attendeeId;
+        this.participant.meetingAttendeeUserId = attendeeId;
         this.joined = true;
         this.participantFound = true;
-
-        sessionStorage.setItem(
-          this.participantStorageKey(),
-          JSON.stringify(this.participant)
-        );
-
+        sessionStorage.setItem(this.participantStorageKey(), JSON.stringify(this.participant));
         this.participantError = '';
         this.busy = false;
         this.notice = 'You have joined the meeting successfully.';
-
         this.refreshActivity(true);
-      }
-      ,
-
+      },
       (err: any) => {
-
         this.busy = false;
-
-        console.error('Meeting attendee registration failed:', {
-          status: err.status,
-          statusText: err.statusText,
-          message: err.message,
-          error: err.error,
-          url: err.url
-        });
-
-        let serverMessage = '';
-
-        if (typeof err.error === 'string') {
-          serverMessage = err.error;
-        } else if (err.error) {
-          serverMessage =
-            err.error.message ||
-            err.error.Message ||
-            err.error.title ||
-            JSON.stringify(err.error);
-        }
-
-        this.error = serverMessage ||
-          'Attendee registration failed. Server returned HTTP ' + err.status + '.';
-
+        this.error = this.getError(err, 'Attendee registration failed.');
       }
-
     );
   }
 
@@ -519,37 +461,97 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
 
 
   leaveParticipantSession(): void {
-
-    sessionStorage.removeItem(this.participantStorageKey());
-
-    this.participant = null;
-    this.meetingAttendeeUserId = 0;
-
-    this.participantFound = false;
+    // Leave the current screen but keep the attendee ID in sessionStorage.
+    // Rejoining will reuse the same MeetingAttendee row rather than inserting a duplicate.
     this.joined = false;
-
-    this.guestName = '';
-    this.guestEmail = '';
-    this.guestPhone = '';
-    this.guestOrganization = '';
-
-    this.participantError = '';
+    this.currentQuestion = null;
+    this.speakingSeconds = 0;
+    this.answerNote = '';
     this.error = '';
-    this.notice = '';
+    this.notice = 'You have left the meeting. You can rejoin using the same browser session.';
   }
+
+
 
   canAnswerQuestions(): boolean {
     return this.isOrganizer ||
       !!(this.participant && this.participant.canAnswerQuestions === true);
   }
-
   answerQuestionFromQueue(question: any): void {
-    if (!this.canAnswerQuestions() || this.currentQuestion || !question) {
+
+    console.log('TAKE QUESTION BUTTON CLICKED');
+    console.log('Question:', question);
+    console.log('Organizer:', this.isOrganizer);
+    console.log('Busy:', this.busy);
+    console.log('Current Question:', this.currentQuestion);
+
+    if (!this.isOrganizer) {
+      this.error = 'Organizer permission is missing.';
       return;
     }
 
-    this.changeQuestionStatus(question, 'Speaking', () => {
+    if (!question) {
+      this.error = 'Question information is missing.';
+      return;
+    }
+
+    if (this.busy) {
+      this.error = 'Another operation is running.';
+      return;
+    }
+
+    if (this.currentQuestion) {
+      this.error = 'Another question is already active.';
+      return;
+    }
+
+    this.changeQuestionStatus(question, 'InProgress', () => {
       this.setCurrent(question);
+      this.refreshActivity(true);
+    });
+  }
+
+
+  pickNext(): void {
+
+    console.log('PICK NEXT BUTTON CLICKED');
+    console.log('Organizer:', this.isOrganizer);
+    console.log('Busy:', this.busy);
+    console.log('Pending Questions:', this.pendingQuestions);
+    console.log('Current Question:', this.currentQuestion);
+
+    if (!this.isOrganizer) {
+      this.error = 'Organizer permission is missing.';
+      return;
+    }
+
+    if (this.busy) {
+      this.error = 'Another operation is running.';
+      return;
+    }
+
+    if (this.currentQuestion) {
+      this.error = 'A question is already active.';
+      return;
+    }
+
+    const next = this.pendingQuestions
+      .slice()
+      .sort((a, b) =>
+        this.priorityRank(a) - this.priorityRank(b) ||
+        this.createdTime(a) - this.createdTime(b)
+      )[0];
+
+    if (!next) {
+      this.notice = 'No pending questions available.';
+      return;
+    }
+
+    console.log('Selected question:', next);
+
+    this.changeQuestionStatus(next, 'InProgress', () => {
+      this.setCurrent(next);
+      this.refreshActivity(true);
     });
   }
 
@@ -593,77 +595,55 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
   private loadMeeting(): void {
     this.loading = true;
 
-    // The SP concatenates @Query into SQL, and the code comes from the public URL, so allow only safe characters.
     if (!/^[A-Za-z0-9_-]+$/.test(this.meetingCode)) {
       this.error = 'Invalid meeting code.';
       this.loading = false;
       return;
     }
 
-    this.api.postUrlData(
-      this.endpoints.meetingByCode +
-      '?Query=' + encodeURIComponent("MeetingCode = '" + this.meetingCode + "'") +
-      '&OrderByColumns=',
-      {}
-    ).subscribe((res: any) => {
-      const row = this.unwrapOne(res, [
-        'meeting', 'Meeting', 'meetingDetails', 'MeetingDetails',
-        'meetingList', 'MeetingList'
-      ]);
+    this.api.postUrlData(this.endpoints.meetingsAll, {}).subscribe(
+      (res: any) => {
+        const rows = this.unwrapList(res, ['meetingList', 'MeetingList']);
+        const row = rows.find((item: any) =>
+          String(item.meetingCode || item.MeetingCode || '').toLowerCase() === this.meetingCode.toLowerCase()
+        );
 
-      if (!row) {
-        this.error = 'Meeting was not found or the meeting lookup API is not configured.';
+        if (!row) {
+          this.error = 'Meeting was not found.';
+          this.loading = false;
+          return;
+        }
+
+        this.meeting = this.normalizeMeeting(row);
+        this.restoreJoinedParticipant();
+        this.detectOrganizer();
         this.loading = false;
-        return;
+
+        if (!this.joined) {
+          this.initializeAuthenticatedEmployee();
+        }
+        this.refreshActivity(true);
+      },
+      (err: any) => {
+        this.error = this.getError(err, 'Unable to load meeting details.');
+        this.loading = false;
       }
-
-      this.meeting = this.normalizeMeeting(row);
-
-      this.restoreJoinedParticipant();
-
-      this.detectOrganizer();
-
-      this.loading = false;
-
-      if (!this.joined) {
-        this.initializeAuthenticatedEmployee();
-      }
-
-      this.refreshActivity(true);
-    }, (err: any) => {
-      this.error = this.getError(
-        err,
-        'Unable to load meeting. Confirm the MeetingCode lookup API.'
-      );
-      this.loading = false;
-    });
+    );
   }
 
   private normalizeMeeting(row: any): MeetingInfo {
     return {
       meetingId: Number(row.meetingId || row.MeetingId || 0),
+      organizationID: Number(row.organizationID || row.OrganizationID || 0),
       meetingCode: row.meetingCode || row.MeetingCode || this.meetingCode,
       title: row.title || row.Title || 'Meeting',
+      description: row.description || row.Description || '',
+      meetingType: row.meetingType || row.MeetingType || 'General',
+      createdByEmail: row.createdByEmail || row.CreatedByEmail || '',
       status: row.status || row.Status || 'Scheduled',
-      scheduledStartAt: row.scheduledStartAt || row.ScheduledStartAt,
-      scheduledEndAt: row.scheduledEndAt || row.ScheduledEndAt,
-      allowGuestAccess: !!(
-        row.allowGuestAccess !== undefined
-          ? row.allowGuestAccess
-          : row.AllowGuestAccess
-      ),
-      allowQuestions: !!(
-        row.allowQuestions !== undefined
-          ? row.allowQuestions
-          : row.AllowQuestions
-      ),
-      requireModeration: !!(
-        row.requireModeration !== undefined
-          ? row.requireModeration
-          : row.RequireModeration
-      ),
-      createdByExternalUserId:
-        row.createdByExternalUserId || row.CreatedByExternalUserId || ''
+      scheduledStartAt: row.scheduledFrom || row.ScheduledFrom || '',
+      scheduledEndAt: row.scheduledTo || row.ScheduledTo || '',
+      createdByExternalUserId: row.createdByExternalUserId || row.CreatedByExternalUserId || ''
     };
   }
 
@@ -674,40 +654,99 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
 
     const id = encodeURIComponent(String(this.meeting.meetingId));
 
-    this.api.postUrlData(
-      this.endpoints.questionsByMeeting + 'meetingId=' + id + '& meetingId',
-      {}
-    ).subscribe((res: any) => {
-      this.questions = this.unwrapList(res, [
-        'meetingQuestionList', 'MeetingQuestionList'
-      ]);
-      this.reconcileCurrentQuestion();
-      this.connectionLabel = 'Updated just now';
-    }, (err: any) => {
-      this.connectionLabel = 'Connection issue';
-      if (showError) {
-        this.error = this.getError(err, 'Unable to load questions.');
+    // Load attendees first so each question can be decorated with the participant
+    // details returned by MeetingAttendeeSelectAllByMeetingID.
+    this.api.postUrlData(this.endpoints.attendeesByMeeting + id, {}).subscribe(
+      (attendeeRes: any) => {
+        this.attendees = this.unwrapList(attendeeRes, [
+          'meetingAttendeeList', 'MeetingAttendeeList',
+          'meetingAttendees', 'MeetingAttendees',
+          'attendeeList', 'AttendeeList', 'data', 'Data'
+        ]);
+        this.loadMeetingQuestions(id, showError);
+      },
+      (attendeeErr: any) => {
+        // Keep question loading available even if the attendee lookup fails.
+        this.attendees = [];
+        if (showError) {
+          this.error = this.getError(attendeeErr, 'Unable to load meeting participants.');
+        }
+        this.loadMeetingQuestions(id, false);
       }
+    );
+  }
+
+  private loadMeetingQuestions(id: string, showError: boolean): void {
+    this.api.postUrlData(this.endpoints.questionsByMeeting + id, {}).subscribe(
+      (res: any) => {
+        const rows = this.unwrapList(res, [
+          'meetingQuestionList', 'MeetingQuestionList',
+          'questionList', 'QuestionList', 'data', 'Data'
+        ]);
+
+        this.questions = rows.map(q => this.enrichQuestion(q));
+        this.questions.sort((a, b) =>
+          this.priorityRank(a) - this.priorityRank(b) ||
+          this.createdTime(a) - this.createdTime(b)
+        );
+
+        // Answered questions are shown only in the Answered Questions panel.
+        this.answers = this.questions.filter(q => this.statusOf(q) === 'answered');
+        this.reconcileCurrentQuestion();
+        this.connectionLabel = 'Updated just now';
+      },
+      (err: any) => {
+        this.connectionLabel = 'Connection issue';
+        if (showError) {
+          this.error = this.getError(err, 'Unable to load meeting questions.');
+        }
+      }
+    );
+  }
+
+  private enrichQuestion(question: any): any {
+    const attendeeId = Number(
+      question.meetingAttendeeId || question.MeetingAttendeeId ||
+      question.attendeeId || question.AttendeeId || 0
+    );
+
+    const attendee = this.attendees.find(a => {
+      const id = Number(
+        a.meetingAttendeeId || a.MeetingAttendeeId ||
+        a.meetingAttendeeID || a.MeetingAttendeeID || 0
+      );
+      return attendeeId > 0 && id === attendeeId;
     });
 
-    this.api.postUrlData(
-      this.endpoints.answersByMeeting + 'meetingId=' + id + '& meetingId',
-      {}
-    ).subscribe((res: any) => {
-      this.answers = this.unwrapList(res, [
-        'meetingQuestionAnswerList', 'MeetingQuestionAnswerList'
-      ]);
-    }, (err: any) => {
-      if (showError) {
-        this.error = this.getError(err, 'Unable to load answers.');
-      }
+    return Object.assign({}, question, {
+      _participantName:
+        question.participantName || question.ParticipantName ||
+        question.attendeeName || question.AttendeeName ||
+        question.name || question.Name ||
+        (attendee && (attendee.name || attendee.Name || attendee.fullName || attendee.FullName)) || '',
+      _organizationName:
+        question.organizationName || question.OrganizationName ||
+        question.organization || question.Organization ||
+        (attendee && (attendee.organization || attendee.Organization ||
+          attendee.organizationName || attendee.OrganizationName)) || '',
+      _attendeeEmail:
+        question.email || question.Email ||
+        (attendee && (attendee.email || attendee.Email)) || '',
+      _answeredBy:
+        question.answeredBy || question.AnsweredBy ||
+        question.updatedByUser || question.UpdatedByUser || '',
+      _attendeeId: attendeeId
     });
+  }
+
+  get pendingQuestions(): any[] {
+    return this.questions.filter(q => this.statusOf(q) === 'pending');
   }
 
   private reconcileCurrentQuestion(): void {
     if (!this.currentQuestion) {
       const active = this.questions.filter(
-        q => this.statusOf(q) === 'speaking'
+        q => this.statusOf(q) === 'inprogress'
       )[0];
 
       if (active) {
@@ -722,7 +761,7 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
     )[0];
 
     if (latest) {
-      this.currentQuestion = Object.assign({}, latest, {
+      this.currentQuestion = Object.assign({}, this.enrichQuestion(latest), {
         _startedAt: this.currentQuestion._startedAt
       });
     } else {
@@ -731,102 +770,96 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
   }
 
   submitQuestion(): void {
-    if (!this.meeting || !this.meeting.allowQuestions) {
-      this.error = 'Questions are disabled for this meeting.';
+    if (!this.meeting || this.isMeetingEnded()) {
+      this.error = 'Questions cannot be submitted because this meeting has ended.';
       return;
     }
-
     if (!this.joined || !this.participant) {
       this.error = 'Join the meeting before submitting a question.';
       return;
     }
-
     if (!this.questionText || !this.questionText.trim()) {
       this.error = 'Please enter your question.';
       return;
     }
 
-    if (
-      this.participant.participantType === 'Customer' &&
-      this.meeting.allowGuestAccess === false
-    ) {
-      this.error = 'Guest access is disabled for this meeting.';
+    const attendeeId = Number(this.participant.meetingAttendeeUserId || this.meetingAttendeeUserId || 0);
+    if (!attendeeId) {
+      this.error = 'Meeting attendee registration is missing. Please rejoin the meeting.';
       return;
     }
 
-    const attendeeUserId = Number(
-      this.participant.meetingAttendeeUserId || 0
-    );
+    // Build only the fields currently supported by dbo.MeetingQuestions
+    // and the MeetingQuestionInsert stored procedure.
+    const payload = {
+      MeetingId: Number(this.meeting.meetingId),
+      MeetingAttendeeId: attendeeId,
+      QuestionText: this.questionText.trim(),
+      Category: null,
+      Status: 'Pending',
+      QueuePosition: 0,
+      IsAnswered: false,
+      DateAdded: new Date().toISOString(),
+      DateModified: null,
+      UpdatedByUser: this.participant.name || 'Meeting User'
+    };
 
-    if (!attendeeUserId || attendeeUserId <= 0) {
-      this.error =
-        'Meeting attendee registration is missing. Please join the meeting again.';
-      return;
-    }
+    // Diagnostics: compare this URL and payload with the successful Postman request.
+    const requestUrl = this.api.baseURL + this.endpoints.submitQuestion;
+    console.log('[Meeting Organizer] Question POST URL:', requestUrl);
+    console.log('[Meeting Organizer] Question POST payload:', payload);
 
     this.busy = true;
     this.error = '';
+    this.api.postUrlData(this.endpoints.submitQuestion, payload).subscribe(
+      (response: any) => {
+        console.log('[Meeting Organizer] Question API response:', response);
 
-    const payload = {
-      MeetingId: this.meeting.meetingId,
-      UserId: attendeeUserId,
-      AgendaId: null,
-      QuestionText: this.questionText.trim(),
-      Category: null,
-      Priority: this.questionPriority || 'Normal',
-      Status: this.meeting.requireModeration
-        ? 'Pending'
-        : 'Approved',
-      IsAnonymous: false,
-      QueuePosition: null,
-      SubmittedAt: new Date().toISOString(),
-      WithdrawalTokenHash: null
-    };
-
-    this.api.postUrlData(
-      this.endpoints.submitQuestion,
-      payload
-    ).subscribe(
-      () => {
         this.questionText = '';
         this.questionPriority = 'Normal';
-
-        this.notice = 'Your question has been submitted.';
         this.busy = false;
-
+        this.notice = 'Your question has been submitted to the organizer.';
         this.refreshActivity(true);
       },
       (err: any) => {
-        this.busy = false;
+        console.error('[Meeting Organizer] Question API error:', err);
+        console.error('[Meeting Organizer] Question API error body:', err && err.error);
 
+        this.busy = false;
         this.error = this.getError(
           err,
-          'Question submission failed. Confirm the insert API and request model.'
+          'Question submission failed. Check the request URL and payload in the browser console.'
         );
       }
     );
   }
+  priorityRank(q: any): number {
 
+  const priority = String(
+    q.priority ||
+    q.Priority ||
+    q.questionPriority ||
+    q.QuestionPriority ||
+    'Normal'
+  ).toLowerCase();
 
-  pickNext(): void {
-    if (!this.isOrganizer || this.currentQuestion) {
-      return;
-    }
+  switch (priority) {
+    case 'critical':
+    case 'urgent':
+    case 'high':
+      return 1;
 
-    // Approved is the database status for questions waiting in the queue.
-    const next = this.questions
-      .filter(q => this.statusOf(q) === 'approved')
-      .sort((a, b) => this.createdTime(a) - this.createdTime(b))[0];
+    case 'normal':
+    case 'medium':
+      return 2;
 
-    if (!next) {
-      this.notice = 'There are no approved questions waiting in the queue.';
-      return;
-    }
+    case 'low':
+      return 3;
 
-    this.changeQuestionStatus(next, 'Speaking', () => {
-      this.setCurrent(next);
-    });
+    default:
+      return 2;
   }
+}
 
   markAnswered(): void {
     if (!this.isOrganizer || !this.currentQuestion || !this.meeting) {
@@ -834,32 +867,13 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
     }
 
     const q = this.currentQuestion;
-    const elapsed = this.speakingSeconds;
-
-    const payload = {
-      MeetingId: this.meeting.meetingId,
-      QuestionId: this.questionId(q),
-      AnswerText: this.answerNote.trim(),
-      Notes: this.answerNote.trim(),
-      DurationSeconds: elapsed
-    };
-
-    this.busy = true;
-
-    this.api.postUrlData(this.endpoints.insertAnswer, payload).subscribe(
-      () => this.changeQuestionStatus(q, 'Answered', () => {
-        this.currentQuestion = null;
-        this.answerNote = '';
-        this.speakingSeconds = 0;
-        this.busy = false;
-        this.notice = 'Question marked as answered.';
-        this.refreshActivity(true);
-      }),
-      (err: any) => {
-        this.busy = false;
-        this.error = this.getError(err, 'Unable to save answer. Confirm the answer API.');
-      }
-    );
+    this.changeQuestionStatus(q, 'Answered', () => {
+      this.currentQuestion = null;
+      this.answerNote = '';
+      this.speakingSeconds = 0;
+      this.notice = 'Question marked as answered.';
+      this.refreshActivity(true);
+    });
   }
 
   skipQuestion(): void {
@@ -870,7 +884,7 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
     const q = this.currentQuestion;
 
     // Skipped questions return to the approved queue, not an invalid "Waiting" status.
-    this.changeQuestionStatus(q, 'Approved', () => {
+    this.changeQuestionStatus(q, 'Pending', () => {
       this.currentQuestion = null;
       this.speakingSeconds = 0;
       this.refreshActivity(true);
@@ -882,36 +896,79 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
     status: string,
     success: () => void
   ): void {
-    if (!this.meeting) {
+    if (!this.meeting || !q) {
+      this.error = 'Meeting or question information is missing.';
       return;
     }
 
-    this.busy = true;
+    const id = this.questionId(q);
+    if (!id) {
+      this.error = 'Question ID is missing. The question cannot be updated.';
+      return;
+    }
 
-    // MeetingQuestionUpdate API model uses QuestionId and MeetingId.
-    const payload = {
-      QuestionId: this.questionId(q),
-      MeetingId: this.meeting.meetingId,
-      Status: status
+    // Send the existing question fields along with the new status. Do not
+    // replace missing legacy values with 0 or empty strings.
+    const attendeeValue =
+      q.meetingAttendeeId !== undefined ? q.meetingAttendeeId :
+        q.MeetingAttendeeId !== undefined ? q.MeetingAttendeeId :
+          q._attendeeId;
+
+    const textValue =
+      q.questionText !== undefined ? q.questionText :
+        q.QuestionText !== undefined ? q.QuestionText : null;
+
+    const payload: any = {
+      QuestionId: id,
+      MeetingId: Number(q.meetingId || q.MeetingId || this.meeting.meetingId),
+      Status: status,
+      IsAnswered: status.toLowerCase() === 'answered',
+      DateModified: new Date().toISOString(),
+      UpdatedByUser: this.currentUserName() ||
+        (this.participant && this.participant.name) || 'Meeting Organizer'
     };
 
+    if (attendeeValue !== undefined && attendeeValue !== null && Number(attendeeValue) > 0) {
+      payload.MeetingAttendeeId = Number(attendeeValue);
+    }
+    if (textValue !== undefined && textValue !== null) {
+      payload.QuestionText = String(textValue);
+    }
+    const category = q.category !== undefined ? q.category : q.Category;
+    if (category !== undefined) {
+      payload.Category = category;
+    }
+    const queuePosition = q.queuePosition !== undefined ? q.queuePosition : q.QueuePosition;
+    if (queuePosition !== undefined && queuePosition !== null) {
+      payload.QueuePosition = Number(queuePosition);
+    }
+    const dateAdded = q.dateAdded !== undefined ? q.dateAdded : q.DateAdded;
+    if (dateAdded) {
+      payload.DateAdded = dateAdded;
+    }
+
+    console.log('[Meeting Organizer] Question status update URL:',
+      this.api.baseURL + this.endpoints.updateQuestion);
+    console.log('[Meeting Organizer] Question status update payload:', payload);
+
+    this.busy = true;
+    this.error = '';
     this.api.postUrlData(this.endpoints.updateQuestion, payload).subscribe(
-      () => {
+      (response: any) => {
+        console.log('[Meeting Organizer] Question status update response:', response);
         this.busy = false;
         success();
       },
       (err: any) => {
+        console.error('[Meeting Organizer] Question status update failed:', err);
         this.busy = false;
-        this.error = this.getError(
-          err,
-          'Unable to update question status. Confirm the update API.'
-        );
+        this.error = this.getError(err, 'Unable to update question status. Check the MeetingQuestionUpdate API.');
       }
     );
   }
 
   private setCurrent(q: any): void {
-    this.currentQuestion = Object.assign({}, q, {
+    this.currentQuestion = Object.assign({}, this.enrichQuestion(q), {
       _startedAt: Date.now()
     });
     this.speakingSeconds = 0;
@@ -969,47 +1026,36 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
   }
 
   openEmailHistory(): void {
-    if (!this.meeting) {
-      return;
-    }
-
     this.emailHistoryVisible = true;
-
-    this.api.postUrlData(
-      this.endpoints.emailHistory +
-      '?meetingId=' + encodeURIComponent(String(this.meeting.meetingId)),
-      {}
-    ).subscribe(
-      (res: any) => {
-        this.emailHistory = this.unwrapList(res, [
-          'meetingEmailLogList', 'MeetingEmailLogList',
-          'emailHistory', 'EmailHistory'
-        ]);
-      },
-      (err: any) => {
-        this.error = this.getError(
-          err,
-          'Email history API is not available yet.'
-        );
-      }
-    );
+    this.emailHistory = [];
+    this.notice = 'Email history is not enabled in the current Meeting Organizer backend.';
   }
 
   endMeeting(): void {
-    if (
-      !this.isOrganizer ||
-      !this.meeting ||
-      !confirm('End this meeting and prepare its summary?')
-    ) {
+    if (!this.isOrganizer || !this.meeting || this.busy) {
+      return;
+    }
+    if (!confirm('End this meeting?')) {
       return;
     }
 
     this.busy = true;
-
-    this.api.postUrlData(this.endpoints.endMeeting, {
+    const payload = {
       MeetingId: this.meeting.meetingId,
-      Status: 'Ended'
-    }).subscribe(
+      OrganizationID: this.meeting.organizationID || 0,
+      MeetingCode: this.meeting.meetingCode,
+      Title: this.meeting.title,
+      Description: this.meeting.description || '',
+      MeetingType: this.meeting.meetingType || 'General',
+      Status: 'Ended',
+      ScheduledFrom: this.meeting.scheduledStartAt || null,
+      ScheduledTo: this.meeting.scheduledEndAt || null,
+      CreatedByExternalUserId: this.meeting.createdByExternalUserId || '',
+      CreatedByEmail: this.meeting.createdByEmail || '',
+      UpdatedByUser: this.currentUserName() || (this.participant && this.participant.name) || 'Meeting Organizer'
+    };
+
+    this.api.postUrlData(this.endpoints.updateMeeting, payload).subscribe(
       () => {
         this.meeting.status = 'Ended';
         this.busy = false;
@@ -1017,17 +1063,35 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
       },
       (err: any) => {
         this.busy = false;
-        this.error = this.getError(
-          err,
-          'Unable to end meeting. Confirm the meeting status API.'
-        );
+        this.error = this.getError(err, 'Unable to end meeting.');
       }
     );
   }
 
+  currentUserName(): string {
+
+  const membership = this.readStoredObject('currentMembership');
+  const currentUser = this.readStoredObject('currentUser');
+
+  const profile = Object.assign({}, currentUser, membership);
+
+  return (
+    profile.UserName ||
+    profile.userName ||
+    profile.FullName ||
+    profile.fullName ||
+    profile.Name ||
+    profile.name ||
+    profile.EmployeeName ||
+    profile.employeeName ||
+    (this.participant && this.participant.name) ||
+    'Meeting Organizer'
+  );
+}
+
   buildSummary(): void {
     const unanswered = this.questions.filter(q =>
-      ['approved', 'pending', 'speaking', 'unanswered'].indexOf(this.statusOf(q)) >= 0
+      ['pending', 'inprogress', 'unanswered'].indexOf(this.statusOf(q)) >= 0
     );
     const answered = this.answers;
 
@@ -1098,12 +1162,22 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
   }
 
   nameOf(q: any): string {
-    return q.name || q.Name || q.participantName || q.ParticipantName || '';
+    return q._participantName || q.participantName || q.ParticipantName ||
+      q.name || q.Name || 'Participant details unavailable';
   }
 
   organizationOf(q: any): string {
-    return q.organizationName || q.OrganizationName ||
+    return q._organizationName || q.organizationName || q.OrganizationName ||
       q.organization || q.Organization || '';
+  }
+
+  answeredByOf(q: any): string {
+    return q._answeredBy || q.answeredBy || q.AnsweredBy ||
+      q.updatedByUser || q.UpdatedByUser || 'Organizer';
+  }
+
+  questionNumberOf(q: any): number {
+    return Number(q.questionNumber || q.QuestionNumber || this.questionId(q) || 0);
   }
 
   statusOf(q: any): string {
@@ -1112,6 +1186,7 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
 
   createdTime(q: any): number {
     return new Date(
+      q.dateAdded || q.DateAdded ||
       q.submittedAt || q.SubmittedAt ||
       q.createdAt || q.CreatedAt || 0
     ).getTime() || 0;
@@ -1130,9 +1205,33 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
   }
 
   private getError(err: any, fallback: string): string {
-    return err && err.error &&
-      (err.error.message || err.error.title || err.error)
-      ? (err.error.message || err.error.title || err.error)
-      : fallback;
+    if (!err) {
+      return fallback;
+    }
+
+    const body = err.error;
+
+    if (typeof body === 'string' && body.trim()) {
+      return body;
+    }
+
+    if (body && typeof body === 'object') {
+      if (body.message) {
+        return String(body.message);
+      }
+      if (body.title) {
+        return String(body.title);
+      }
+      if (body.Message) {
+        return String(body.Message);
+      }
+      try {
+        return JSON.stringify(body);
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    return err.message ? String(err.message) : fallback;
   }
 }
