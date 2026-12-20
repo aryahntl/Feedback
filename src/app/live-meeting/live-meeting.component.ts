@@ -743,31 +743,41 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
     return this.questions.filter(q => this.statusOf(q) === 'pending');
   }
 
-  private reconcileCurrentQuestion(): void {
-    if (!this.currentQuestion) {
-      const active = this.questions.filter(
-        q => this.statusOf(q) === 'inprogress'
-      )[0];
 
-      if (active) {
-        this.setCurrent(active);
-      }
+  private reconcileCurrentQuestion(): void {
+
+    // Find the question currently being discussed.
+    const active = this.questions.find(
+      q => this.statusOf(q) === 'inprogress'
+    );
+
+    // No active question means the Current Question panel must be cleared.
+    if (!active) {
+      this.currentQuestion = null;
+      this.speakingSeconds = 0;
+      this.answerNote = '';
       return;
     }
 
-    const id = this.questionId(this.currentQuestion);
-    const latest = this.questions.filter(
-      q => this.questionId(q) === id
-    )[0];
+    // Preserve the timer if the same question is still active.
+    const currentId = this.currentQuestion
+      ? this.questionId(this.currentQuestion)
+      : 0;
 
-    if (latest) {
-      this.currentQuestion = Object.assign({}, this.enrichQuestion(latest), {
-        _startedAt: this.currentQuestion._startedAt
-      });
-    } else {
-      this.currentQuestion = null;
-    }
+    const activeId = this.questionId(active);
+
+    const startedAt =
+      currentId === activeId && this.currentQuestion
+        ? this.currentQuestion._startedAt
+        : Date.now();
+
+    this.currentQuestion = Object.assign(
+      {},
+      this.enrichQuestion(active),
+      { _startedAt: startedAt }
+    );
   }
+
 
   submitQuestion(): void {
     if (!this.meeting || this.isMeetingEnded()) {
@@ -835,31 +845,31 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
   }
   priorityRank(q: any): number {
 
-  const priority = String(
-    q.priority ||
-    q.Priority ||
-    q.questionPriority ||
-    q.QuestionPriority ||
-    'Normal'
-  ).toLowerCase();
+    const priority = String(
+      q.priority ||
+      q.Priority ||
+      q.questionPriority ||
+      q.QuestionPriority ||
+      'Normal'
+    ).toLowerCase();
 
-  switch (priority) {
-    case 'critical':
-    case 'urgent':
-    case 'high':
-      return 1;
+    switch (priority) {
+      case 'critical':
+      case 'urgent':
+      case 'high':
+        return 1;
 
-    case 'normal':
-    case 'medium':
-      return 2;
+      case 'normal':
+      case 'medium':
+        return 2;
 
-    case 'low':
-      return 3;
+      case 'low':
+        return 3;
 
-    default:
-      return 2;
+      default:
+        return 2;
+    }
   }
-}
 
   markAnswered(): void {
     if (!this.isOrganizer || !this.currentQuestion || !this.meeting) {
@@ -1070,24 +1080,24 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
 
   currentUserName(): string {
 
-  const membership = this.readStoredObject('currentMembership');
-  const currentUser = this.readStoredObject('currentUser');
+    const membership = this.readStoredObject('currentMembership');
+    const currentUser = this.readStoredObject('currentUser');
 
-  const profile = Object.assign({}, currentUser, membership);
+    const profile = Object.assign({}, currentUser, membership);
 
-  return (
-    profile.UserName ||
-    profile.userName ||
-    profile.FullName ||
-    profile.fullName ||
-    profile.Name ||
-    profile.name ||
-    profile.EmployeeName ||
-    profile.employeeName ||
-    (this.participant && this.participant.name) ||
-    'Meeting Organizer'
-  );
-}
+    return (
+      profile.UserName ||
+      profile.userName ||
+      profile.FullName ||
+      profile.fullName ||
+      profile.Name ||
+      profile.name ||
+      profile.EmployeeName ||
+      profile.employeeName ||
+      (this.participant && this.participant.name) ||
+      'Meeting Organizer'
+    );
+  }
 
   buildSummary(): void {
     const unanswered = this.questions.filter(q =>
