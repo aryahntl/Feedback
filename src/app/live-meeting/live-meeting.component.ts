@@ -414,6 +414,11 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
         this.participantError = '';
         this.busy = false;
         this.notice = 'You have joined the meeting successfully.';
+
+        if (this.isOrganizer) {
+          this.startMeetingIfOrganizer();
+        }
+
         this.refreshActivity(true);
       },
       (err: any) => {
@@ -741,6 +746,41 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
 
   get pendingQuestions(): any[] {
     return this.questions.filter(q => this.statusOf(q) === 'pending');
+  }
+  private startMeetingIfOrganizer(): void {
+    if (!this.meeting || !this.isOrganizer || this.busy) {
+      return;
+    }
+
+    // Start only if the meeting is currently scheduled.
+    if (String(this.meeting.status || '').toLowerCase() !== 'scheduled') {
+      return;
+    }
+
+    const payload = {
+      MeetingId: this.meeting.meetingId,
+      OrganizationID: this.meeting.organizationID || 0,
+      MeetingCode: this.meeting.meetingCode,
+      Title: this.meeting.title,
+      Description: this.meeting.description || '',
+      MeetingType: this.meeting.meetingType || 'General',
+      Status: 'Live',
+      ScheduledFrom: this.meeting.scheduledStartAt || null,
+      ScheduledTo: this.meeting.scheduledEndAt || null,
+      CreatedByExternalUserId: this.meeting.createdByExternalUserId || '',
+      CreatedByEmail: this.meeting.createdByEmail || '',
+      UpdatedByUser: this.currentUserName()
+    };
+
+    this.api.postUrlData(this.endpoints.updateMeeting, payload).subscribe(
+      (response: any) => {
+        this.meeting.status = 'Live';
+        this.notice = 'Meeting is now live.';
+      },
+      (err: any) => {
+        this.error = this.getError(err, 'Unable to start the meeting.');
+      }
+    );
   }
 
 
