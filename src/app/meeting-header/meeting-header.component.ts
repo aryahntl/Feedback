@@ -1,3 +1,4 @@
+
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
@@ -6,10 +7,14 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
   styleUrls: ['./meeting-header.component.css']
 })
 export class MeetingHeaderComponent {
+
   @Input() organizationName = '';
   @Input() organizationLogo = '';
   @Input() loading = false;
   @Input() organizationID = 0;
+
   @Output() refresh = new EventEmitter<void>();
   @Output() menuToggle = new EventEmitter<void>();
+
+
 }

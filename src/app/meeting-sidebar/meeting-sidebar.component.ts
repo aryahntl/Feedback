@@ -1,4 +1,13 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  HostListener,
+  ElementRef
+} from '@angular/core';
+
 import { Router } from '@angular/router';
 
 @Component({
@@ -7,10 +16,16 @@ import { Router } from '@angular/router';
   styleUrls: ['./meeting-sidebar.component.css']
 })
 export class MeetingSidebarComponent {
-  constructor(private router: Router) {}
+
+  constructor(
+    private router: Router,
+    private elementRef: ElementRef
+  ) {}
+
   @Input() collapsed = false;
   @Input() mobileOpen = false;
   @Input() activeFilter = 'All';
+
   @Input() displayName = 'CAPS User';
   @Input() displayRole = 'Workspace Member';
   @Input() displayEmail = '';
@@ -24,26 +39,23 @@ export class MeetingSidebarComponent {
   @Output() toggleCollapsed = new EventEmitter<void>();
   @Output() logoutRequested = new EventEmitter<void>();
 
-  // In collapsed desktop mode, clicking the logo or any navigation icon expands the sidebar.
-  openIfCollapsed(): void {
-    if (this.collapsed) {
-      this.toggleCollapsed.emit();
+  // Detect clicks outside the sidebar.
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+
+    const clickedInside =
+      this.elementRef.nativeElement.contains(event.target);
+
+    if (clickedInside) {
+      return;
     }
+
+    this.closeSidebar();
   }
 
+  // Close mobile sidebar or collapse desktop sidebar.
+  closeSidebar(): void {
 
-  goToDashboard(): void {
-    this.router.navigate(['/dashboard']);
-    this.closeMobile.emit();
-  }
-
-  chooseFilter(filter: string): void {
-    this.openIfCollapsed();
-    this.filterChange.emit(filter);
-    this.closeMobile.emit();
-  }
-
-  onOutsideClick(): void {
     if (this.mobileOpen) {
       this.closeMobile.emit();
       return;
@@ -54,13 +66,31 @@ export class MeetingSidebarComponent {
     }
   }
 
-  onCreateMeeting(): void {
-    this.openIfCollapsed();
-    this.createMeeting.emit();
-    this.closeMobile.emit();
+  // Dashboard navigation.
+  goToDashboard(): void {
+
+    this.router.navigate(['/dashboard']);
+    this.closeSidebar();
   }
 
+  // Meeting filter selection.
+  chooseFilter(filter: string): void {
+
+    this.filterChange.emit(filter);
+    this.closeSidebar();
+  }
+
+  // Create meeting.
+  onCreateMeeting(): void {
+
+    this.createMeeting.emit();
+    this.closeSidebar();
+  }
+
+  // Logout.
   onLogout(): void {
+
     this.logoutRequested.emit();
+    this.closeSidebar();
   }
 }
