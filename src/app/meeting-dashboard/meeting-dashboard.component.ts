@@ -92,10 +92,18 @@ export class MeetingDashboardComponent implements OnInit {
     private api: Api,
     private authService: AuthService,
     private router: Router
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.loadLoginContext();
+  }
+
+  toggleSidebar(): void {
+    if (window.innerWidth <= 760) {
+      this.mobileSidebarOpen = !this.mobileSidebarOpen;
+    } else {
+      this.sidebarCollapsed = !this.sidebarCollapsed;
+    }
   }
 
   openLiveMeeting(meeting: any): void {
@@ -318,7 +326,7 @@ export class MeetingDashboardComponent implements OnInit {
     }
 
     this.organizationID = selectedOrgID;
-    
+
 
     if (!this.organizationName) {
       this.profileLoading = false;
@@ -711,7 +719,7 @@ export class MeetingDashboardComponent implements OnInit {
     localStorage.removeItem('currentOrgName');
 
     // Redirect to login page
-    this.router.navigate(['/login']);
+    this.router.navigate(['/dashboard']);
   }
 
   deleteMeeting(meeting: Meeting): void {

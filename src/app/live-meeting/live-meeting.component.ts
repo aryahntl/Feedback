@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Api } from '../services/api';
 import { Subscription, interval } from 'rxjs';
 
@@ -54,13 +54,27 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
   roleLoaded = false;
   loading = true;
   busy = false;
-  error = '';
-  notice = '';
+  private _error = '';
+  private _notice = '';
+  private messageTimer: any = null;
+
+  get error(): string { return this._error; }
+  set error(value: string) {
+    this._error = value || '';
+    this.scheduleMessageDismiss();
+  }
+
+  get notice(): string { return this._notice; }
+  set notice(value: string) {
+    this._notice = value || '';
+    this.scheduleMessageDismiss();
+  }
   connectionLabel = 'Connecting';
 
   questionText = '';
   questionPriority = 'Normal';
-  answerNote = '';
+  questionModalOpen = false;
+  profileMenuOpen = false;
 
   questions: any[] = [];
   answers: any[] = [];
@@ -77,6 +91,7 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
 
   constructor(
     private route: ActivatedRoute,
+    private router: Router,
     private api: Api
   ) { }
 
@@ -110,6 +125,26 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
     if (this.timerSubscription) {
       this.timerSubscription.unsubscribe();
     }
+    if (this.messageTimer) {
+      clearTimeout(this.messageTimer);
+      this.messageTimer = null;
+    }
+  }
+
+  private scheduleMessageDismiss(): void {
+    if (this.messageTimer) {
+      clearTimeout(this.messageTimer);
+    }
+
+    if (!this._error && !this._notice) {
+      return;
+    }
+
+    this.messageTimer = setTimeout(() => {
+      this._error = '';
+      this._notice = '';
+      this.messageTimer = null;
+    }, 4500);
   }
 
   private participantStorageKey(): string {
@@ -254,6 +289,10 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
 
       name: name,
       email: email,
+      profilePhotoUrl:
+        profile.ProfilePhotoUrl || profile.profilePhotoUrl ||
+        profile.ProfileImageUrl || profile.profileImageUrl ||
+        profile.PhotoUrl || profile.photoUrl || profile.ImageUrl || profile.imageUrl || '',
 
       phoneNumber:
         profile.PhoneNumber ||
@@ -345,6 +384,7 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
 
       name: name,
       email: email,
+      profilePhotoUrl: '',
       phoneNumber: phone,
 
       organizationID: 0,
@@ -466,14 +506,18 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
 
 
   leaveParticipantSession(): void {
-    // Leave the current screen but keep the attendee ID in sessionStorage.
-    // Rejoining will reuse the same MeetingAttendee row rather than inserting a duplicate.
+    if (!confirm('Are you sure you want to leave this meeting?')) {
+      return;
+    }
+
+    // Keep the attendee session so the same participant can rejoin without
+    // creating a duplicate MeetingAttendee record.
     this.joined = false;
     this.currentQuestion = null;
     this.speakingSeconds = 0;
-    this.answerNote = '';
     this.error = '';
-    this.notice = 'You have left the meeting. You can rejoin using the same browser session.';
+    this.notice = '';
+    this.router.navigate(['/dashboard']);
   }
 
 
@@ -795,7 +839,6 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
     if (!active) {
       this.currentQuestion = null;
       this.speakingSeconds = 0;
-      this.answerNote = '';
       return;
     }
 
@@ -866,6 +909,7 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
         console.log('[Meeting Organizer] Question API response:', response);
 
         this.questionText = '';
+        this.questionModalOpen = false;
         this.questionPriority = 'Normal';
         this.busy = false;
         this.notice = 'Your question has been submitted to the organizer.';
@@ -919,7 +963,6 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
     const q = this.currentQuestion;
     this.changeQuestionStatus(q, 'Answered', () => {
       this.currentQuestion = null;
-      this.answerNote = '';
       this.speakingSeconds = 0;
       this.notice = 'Question marked as answered.';
       this.refreshActivity(true);
@@ -1024,6 +1067,36 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
     this.speakingSeconds = 0;
   }
 
+  get participantInitials(): string {
+    const name = String((this.participant && this.participant.name) || 'Guest').trim();
+    const parts = name.split(/\s+/).filter(Boolean);
+    return (parts.length > 1 ? parts[0].charAt(0) + parts[parts.length - 1].charAt(0) : (parts[0] || 'G').charAt(0)).toUpperCase();
+  }
+
+  get profilePhotoUrl(): string {
+    return String((this.participant && (this.participant.profilePhotoUrl || this.participant.ProfilePhotoUrl ||
+      this.participant.profileImageUrl || this.participant.ProfileImageUrl || this.participant.photoUrl ||
+      this.participant.PhotoUrl || this.participant.imageUrl || this.participant.ImageUrl)) || '');
+  }
+
+  openQuestionModal(): void {
+    if (!this.isMeetingEnded()) {
+      this.questionModalOpen = true;
+    }
+  }
+
+  closeQuestionModal(): void {
+    this.questionModalOpen = false;
+  }
+
+  shareMeetingByEmail(): void {
+    const url = window.location.origin + '/meeting/join/' + encodeURIComponent(this.meetingCode);
+    const subject = encodeURIComponent('Join meeting: ' + (this.meeting ? this.meeting.title : 'Meeting'));
+    const body = encodeURIComponent('You are invited to join the meeting.\n\n' + url);
+    window.location.href = 'mailto:?subject=' + subject + '&body=' + body;
+    this.profileMenuOpen = false;
+  }
+
   copyMeetingLink(): void {
     const url = window.location.origin +
       '/meeting/join/' + encodeURIComponent(this.meetingCode);
@@ -1085,7 +1158,7 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
     if (!this.isOrganizer || !this.meeting || this.busy) {
       return;
     }
-    if (!confirm('End this meeting?')) {
+    if (!confirm('Are you sure you want to end this meeting?')) {
       return;
     }
 
@@ -1110,6 +1183,7 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
         this.meeting.status = 'Ended';
         this.busy = false;
         this.buildSummary();
+        this.router.navigate(['/dashboard']);
       },
       (err: any) => {
         this.busy = false;

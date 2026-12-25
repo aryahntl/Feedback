@@ -1,16 +1,15 @@
 <div class="meeting-page" [class.sidebar-is-collapsed]="sidebarCollapsed">
-  <app-meeting-sidebar [collapsed]="sidebarCollapsed" [mobileOpen]="mobileSidebarOpen" [activeFilter]="activeFilter"
-    [displayName]="displayName" [displayRole]="displayRole" [displayEmail]="displayEmail"
-    [avatarInitial]="avatarInitial" [employeePhotoUrl]="employeePhotoUrl" [profileLoading]="profileLoading" (filterChange)="setFilter($event)"
-    (createMeeting)="openCreateForm()" (closeMobile)="mobileSidebarOpen = false"
-    (toggleCollapsed)="sidebarCollapsed = !sidebarCollapsed" (logoutRequested)="logout()">
-  </app-meeting-sidebar>
 
+  <app-meeting-sidebar [collapsed]="sidebarCollapsed" [mobileOpen]="mobileSidebarOpen" [displayName]="displayName"
+    [displayRole]="displayRole" [displayEmail]="displayEmail" [avatarInitial]="avatarInitial"
+    [employeePhotoUrl]="employeePhotoUrl" [profileLoading]="profileLoading"
+    (toggleCollapsed)="sidebarCollapsed = !sidebarCollapsed" (closeMobile)="mobileSidebarOpen = false"
+    (filterChange)="setFilter($event)" (createMeeting)="openCreateForm()" (logoutRequested)="logout()">
+  </app-meeting-sidebar>
 
   <main class="main-area">
     <app-meeting-header [organizationName]="organizationName" [organizationLogo]="organizationLogo" [loading]="loading"
-      [organizationID]="organizationID" (refresh)="loadMeetings()"
-      (menuToggle)="mobileSidebarOpen = !mobileSidebarOpen">
+      [organizationID]="organizationID" (refresh)="loadMeetings()" (menuToggle)="toggleSidebar()">
     </app-meeting-header>
 
 
@@ -296,7 +295,8 @@
           <div class="activity-empty" *ngIf="!meetingInsights.attendees.length">No participants found.</div>
           <div class="activity-item" *ngFor="let attendee of meetingInsights.attendees">
             <strong>{{ attendee.name || attendee.Name || 'Participant' }}</strong>
-            <span>{{ attendee.role || attendee.Role || attendee.participantType || attendee.ParticipantType || 'Attendee' }}</span>
+            <span>{{ attendee.role || attendee.Role || attendee.participantType || attendee.ParticipantType ||
+              'Attendee' }}</span>
             <small>{{ attendee.email || attendee.Email || '' }}</small>
           </div>
         </div>

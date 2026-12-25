@@ -1,25 +1,33 @@
 <div class="meeting-shell">
   <header class="topbar" *ngIf="meeting">
-    <div class="brand-mark">C</div>
+    <img class="caps-logo" src="https://capsai.cloud/assets/CAPS.ai-logo.png" alt="CAPS.ai logo">
     <div class="meeting-meta">
-      <span class="eyebrow">CAPS AI · MEETING ROOM</span>
       <strong>{{ meeting.title }}</strong>
-      <small><span class="meeting-code">{{ meetingCode }}</span><span class="meta-dot">•</span>{{ connectionLabel }}</small>
+      <small><span class="meeting-code">{{ meetingCode }}</span></small>
     </div>
-    <span class="status-pill" [class.live]="meeting.status && meeting.status.toLowerCase() === 'live'">
+    <span class="status-pill" [ngClass]="'status-' + (meeting.status || '').toLowerCase()">
       <span class="status-dot"></span>{{ meeting.status }}
     </span>
-    <div class="header-actions" *ngIf="joined">
-      <span class="participant-chip"><span class="mini-avatar">{{ (participant && participant.name || 'U').charAt(0).toUpperCase() }}</span>{{ participant && participant.name }}</span>
-      <button type="button" class="toolbar-btn" (click)="copyMeetingLink()">↗ <span>Copy link</span></button>
-      <button type="button" class="toolbar-btn" (click)="shareMeeting()">⌯ <span>Share</span></button>
-      <button type="button" class="toolbar-btn" (click)="openEmailHistory()" *ngIf="isOrganizer">✉ <span>Email history</span></button>
-      <button type="button" class="toolbar-btn leave-btn" (click)="leaveParticipantSession()">Leave</button>
-      <button type="button" class="toolbar-btn end-btn" *ngIf="isOrganizer" [disabled]="busy || isMeetingEnded()"
-        (click)="endMeeting()">End meeting</button>
+    <div class="profile-menu-wrap" *ngIf="joined">
+      <button type="button" class="profile-trigger" aria-label="Open profile and sharing options"
+        [attr.aria-expanded]="profileMenuOpen" (click)="profileMenuOpen = !profileMenuOpen">
+        <img *ngIf="participantType === 'employee' && profilePhotoUrl" [src]="profilePhotoUrl" alt="Profile photo">
+        <span *ngIf="participantType !== 'employee' || !profilePhotoUrl">{{ participantInitials }}</span>
+        <span class="profile-chevron">⌄</span>
+      </button>
+      <div class="profile-dropdown" *ngIf="profileMenuOpen">
+        <div class="profile-dropdown-user">
+          <strong>{{ participant && participant.name }}</strong>
+          <small>{{ participant && participant.email }}</small>
+        </div>
+        <button type="button" (click)="shareMeetingByEmail()">✉ <span>Share by email</span></button>
+        <button type="button" (click)="copyMeetingLink(); profileMenuOpen = false">↗ <span>Copy meeting
+            link</span></button>
+        <button type="button" *ngIf="isOrganizer" (click)="openEmailHistory(); profileMenuOpen = false">▤ <span>Email
+            history</span></button>
+      </div>
     </div>
   </header>
-
   <div class="alerts" *ngIf="error || notice">
     <div class="alert error" *ngIf="error">{{ error }} <button type="button" (click)="error = ''">×</button></div>
     <div class="alert success" *ngIf="notice">{{ notice }} <button type="button" (click)="notice = ''">×</button></div>
@@ -29,106 +37,87 @@
     organizer.</div>
 
 
-<div class="entry-overlay" *ngIf="meeting && !joined">
-  <section class="entry-card">
+  <div class="entry-overlay" *ngIf="meeting && !joined">
+    <section class="entry-card">
 
-    <div class="entry-heading">
-      <span class="entry-kicker">MEETING ACCESS</span>
-      <h1>{{ meeting.title }}</h1>
-      <p>{{ meetingCode }} · {{ meeting.status }}</p>
-    </div>
-
-    <!-- Already authenticated CAPS employee -->
-    <div class="participant-preview"
-         *ngIf="participantType === 'employee' && participant">
-
-      <div class="profile-avatar">
-        {{ (participant.name || 'U').charAt(0).toUpperCase() }}
+      <div class="entry-heading">
+        <span class="entry-kicker">MEETING ACCESS</span>
+        <h1>{{ meeting.title }}</h1>
+        <p>{{ meetingCode }} · {{ meeting.status }}</p>
       </div>
 
-      <span class="verified-label">CAPS EMPLOYEE VERIFIED</span>
+      <!-- Already authenticated CAPS employee -->
+      <div class="participant-preview" *ngIf="participantType === 'employee' && participant">
 
-      <h2>Welcome, {{ participant.name }}</h2>
-      <p>{{ participant.email }}</p>
-      <p>{{ participant.phoneNumber }}</p>
-      <p>{{ participant.organizationName }}</p>
+        <div class="profile-avatar">
+          {{ (participant.name || 'U').charAt(0).toUpperCase() }}
+        </div>
 
-      <button class="primary-btn full-button"
-              type="button"
-              [disabled]="busy"
-              (click)="joinMeeting()">
-        {{ busy ? 'Joining meeting...' : 'Join Meeting' }}
-      </button>
-    </div>
+        <span class="verified-label">CAPS EMPLOYEE VERIFIED</span>
 
-    <!-- Public guest access -->
-    <div class="entry-form"
-         *ngIf="participantType === 'guest'">
+        <h2>Welcome, {{ participant.name }}</h2>
+        <p>{{ participant.email }}</p>
+        <p>{{ participant.phoneNumber }}</p>
+        <p>{{ participant.organizationName }}</p>
 
-      <h2>Join as a guest</h2>
+        <button class="primary-btn full-button" type="button" [disabled]="busy" (click)="joinMeeting()">
+          {{ busy ? 'Joining meeting...' : 'Join Meeting' }}
+        </button>
+      </div>
 
-      <p>
-        Enter your details below to participate in this meeting.
-        No CAPS account or password is required.
-      </p>
+      <!-- Public guest access -->
+      <div class="entry-form" *ngIf="participantType === 'guest'">
 
-      <label>
-        Full name
-        <input type="text"
-               name="guestName"
-               [(ngModel)]="guestName"
-               placeholder="Enter your full name"
-               autocomplete="name">
-      </label>
+        <h2>Join as a guest</h2>
 
-      <label>
-        Email address
-        <input type="email"
-               name="guestEmail"
-               [(ngModel)]="guestEmail"
-               placeholder="name@example.com"
-               autocomplete="email">
-      </label>
+        <p>
+          Enter your details below to participate in this meeting.
+          No CAPS account or password is required.
+        </p>
 
-      <label>
-        Phone number
-        <input type="tel"
-               name="guestPhone"
-               [(ngModel)]="guestPhone"
-               placeholder="Enter phone number"
-               autocomplete="tel">
-      </label>
+        <label>
+          Full name
+          <input type="text" name="guestName" [(ngModel)]="guestName" placeholder="Enter your full name"
+            autocomplete="name">
+        </label>
 
-      <label>
-        Organization
-        <input type="text"
-               name="guestOrganization"
-               [(ngModel)]="guestOrganization"
-               placeholder="Enter organization name"
-               autocomplete="organization">
-      </label>
+        <label>
+          Email address
+          <input type="email" name="guestEmail" [(ngModel)]="guestEmail" placeholder="name@example.com"
+            autocomplete="email">
+        </label>
 
-      <button class="primary-btn full-button"
-              type="button"
-              [disabled]="participantLoading || busy"
-              (click)="joinAsGuest()">
-        {{ participantLoading || busy
-           ? 'Joining meeting...'
-           : 'Join Meeting' }}
-      </button>
+        <label>
+          Phone number
+          <input type="tel" name="guestPhone" [(ngModel)]="guestPhone" placeholder="Enter phone number"
+            autocomplete="tel">
+        </label>
 
-    </div>
+        <label>
+          Organization
+          <input type="text" name="guestOrganization" [(ngModel)]="guestOrganization"
+            placeholder="Enter organization name" autocomplete="organization">
+        </label>
 
-    <div class="entry-error" *ngIf="participantError">
-      {{ participantError }}
-    </div>
+        <button class="primary-btn full-button" type="button" [disabled]="participantLoading || busy"
+          (click)="joinAsGuest()">
+          {{ participantLoading || busy
+          ? 'Joining meeting...'
+          : 'Join Meeting' }}
+        </button>
 
-    <div class="entry-footnote">
-      Your details are used to identify you in this meeting.
-    </div>
+      </div>
 
-  </section>
-</div>
+      <div class="entry-error" *ngIf="participantError">
+        {{ participantError }}
+      </div>
+
+      <div class="entry-footnote">
+        Your details are used to identify you in this meeting.
+      </div>
+
+    </section>
+  </div>
 
 
   <main class="meeting-content" *ngIf="meeting && joined">
@@ -144,106 +133,104 @@
       </div>
     </section>
     <div class="workspace">
-    <section class="panel questions-panel">
-      <div class="panel-heading orange-line">
-        <h2>Questions / Queries</h2><span>{{ pendingQuestions.length }} pending</span>
-      </div>
-      <form class="question-form" (ngSubmit)="submitQuestion()"
-        *ngIf="!isMeetingEnded()">
-        <div class="form-heading">
-          <div class="form-avatar">{{ (participant && participant.name || 'U').charAt(0).toUpperCase() }}</div>
-          <div><span class="form-label">ASK THE ORGANIZER</span><div class="signed-in-note">Posting as <strong>{{ participant && participant.name }}</strong></div></div>
+      <section class="panel questions-panel">
+        <div class="panel-heading orange-line">
+          <h2>Questions / Queries</h2><span>{{ pendingQuestions.length }} pending</span>
         </div>
-        <textarea name="questionText" [(ngModel)]="questionText" rows="4" placeholder="What would you like to ask? Write your question here…" required></textarea>
-        <div class="question-form-footer">
-          <label class="priority-control"><span>Priority</span><select name="questionPriority" [(ngModel)]="questionPriority"><option value="High">High</option><option value="Normal">Normal</option><option value="Low">Low</option></select></label>
-          <button class="primary-btn" type="submit" [disabled]="busy">{{ busy ? 'Submitting…' : 'Submit question →' }}</button>
+        <div class="question-panel-hint" *ngIf="!isMeetingEnded()">Use the Ask a question button below to send a
+          question to the organizer.</div>
+        <div class="question-list">
+          <article class="question-card" *ngFor="let q of pendingQuestions" [class.first]="statusOf(q) === 'pending'">
+            <div class="question-card-top">
+              <span class="question-number">Q{{ q.questionNumber || q.QuestionNumber || questionId(q) }}</span>
+              <span class="question-status" [ngClass]="'status-' + statusOf(q)">{{ statusOf(q) }}</span>
+            </div>
+            <p class="question-copy">{{ questionTextOf(q) }}</p>
+            <div class="question-card-bottom">
+              <span class="question-author"><span class="author-avatar">{{ (nameOf(q) || 'U').charAt(0).toUpperCase()
+                  }}</span><span><b>{{ nameOf(q) }}</b><small>{{ organizationOf(q) || 'Participant'
+                    }}</small></span></span>
+              <div class="question-actions" *ngIf="canAnswerQuestions() && statusOf(q) === 'pending' && isOrganizer">
+                <button type="button" (click)="answerQuestionFromQueue(q)">Take question →</button></div>
+            </div>
+          </article>
+          <div class="empty-state" *ngIf="!pendingQuestions.length">No pending questions. New questions will appear
+            here.</div>
         </div>
-      </form>
-      <div class="question-list">
-        <article class="question-card" *ngFor="let q of pendingQuestions" [class.first]="statusOf(q) === 'pending'">
-          <div class="question-card-top">
-            <span class="question-number">Q{{ q.questionNumber || q.QuestionNumber || questionId(q) }}</span>
-            <span class="question-status" [ngClass]="'status-' + statusOf(q)">{{ statusOf(q) }}</span>
-          </div>
-          <p class="question-copy">{{ questionTextOf(q) }}</p>
-          <div class="question-card-bottom">
-            <span class="question-author"><span class="author-avatar">{{ (nameOf(q) || 'U').charAt(0).toUpperCase() }}</span><span><b>{{ nameOf(q) }}</b><small>{{ organizationOf(q) || 'Participant' }}</small></span></span>
-            <div class="question-actions" *ngIf="canAnswerQuestions() && statusOf(q) === 'pending' && isOrganizer"><button type="button"
-                (click)="answerQuestionFromQueue(q)">Take question →</button></div>
-          </div>
-        </article>
-        <div class="empty-state" *ngIf="!pendingQuestions.length">No pending questions. New questions will appear here.</div>
-      </div>
-    </section>
-    <section class="panel speaking-panel">
-      <div class="panel-heading blue-line">
-        <h2>Current question</h2><span class="timer">{{ formatElapsed() }}</span>
-      </div>
-      <div class="speaking-content" *ngIf="currentQuestion; else nobodySpeaking">
-        <div class="current-question-detail">
-          <div class="current-question-top">
-            <span class="current-question-number">QUESTION #{{ questionNumberOf(currentQuestion) }}</span>
-            <span class="current-question-live">● NOW DISCUSSING</span>
-          </div>
-          <div class="current-question-text">
-            {{ questionTextOf(currentQuestion) || 'Question text is missing from the MeetingQuestions record. The API must return QuestionText.' }}
-          </div>
-          <div class="current-participant">
-            <div class="current-participant-avatar">{{ nameOf(currentQuestion).charAt(0).toUpperCase() }}</div>
-            <div class="current-participant-info">
-              <small>QUESTION ASKED BY</small>
-              <strong>{{ nameOf(currentQuestion) }}</strong>
-              <span *ngIf="organizationOf(currentQuestion)">{{ organizationOf(currentQuestion) }}</span>
-              <span *ngIf="currentQuestion._attendeeEmail">{{ currentQuestion._attendeeEmail }}</span>
-              <span *ngIf="!currentQuestion._attendeeId">Attendee ID missing in question record</span>
+      </section>
+      <section class="panel speaking-panel">
+        <div class="panel-heading blue-line">
+          <h2>Current question</h2><span class="timer">{{ formatElapsed() }}</span>
+        </div>
+        <div class="speaking-content" *ngIf="currentQuestion; else nobodySpeaking">
+          <div class="current-question-detail">
+            <div class="current-question-top">
+              <span class="current-question-number">QUESTION #{{ questionNumberOf(currentQuestion) }}</span>
+              <span class="current-question-live">● NOW DISCUSSING</span>
+            </div>
+            <div class="current-question-text">
+              {{ questionTextOf(currentQuestion) || 'Question text is missing from the MeetingQuestions record. The API
+              must return QuestionText.' }}
+            </div>
+            <div class="current-participant">
+              <div class="current-participant-avatar">{{ nameOf(currentQuestion).charAt(0).toUpperCase() }}</div>
+              <div class="current-participant-info">
+                <small>QUESTION ASKED BY</small>
+                <strong>{{ nameOf(currentQuestion) }}</strong>
+                <span *ngIf="organizationOf(currentQuestion)">{{ organizationOf(currentQuestion) }}</span>
+                <span *ngIf="currentQuestion._attendeeEmail">{{ currentQuestion._attendeeEmail }}</span>
+                <span *ngIf="!currentQuestion._attendeeId">Attendee ID missing in question record</span>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="organizer-controls" *ngIf="canAnswerQuestions()"><textarea [(ngModel)]="answerNote"
-            name="answerNote" rows="5" placeholder="Optional notes (not saved until an answer-record API is added)…"></textarea>
-          <div class="button-row"><button class="success-btn" type="button" [disabled]="busy" (click)="markAnswered()">✓
-              Save answer</button><button type="button" [disabled]="busy || !isOrganizer" *ngIf="isOrganizer"
-              (click)="skipQuestion()">↩ Skip / back to queue</button></div>
-        </div>
-      </div>
-      <ng-template #nobodySpeaking>
-        <div class="speaking-content idle-content">
-          <div class="idle-orbit"><div class="mic-icon">🎙</div></div>
-          <span class="idle-kicker">DISCUSSION SPACE</span>
-          <p>Nobody is speaking right now.</p>
-          <small *ngIf="isOrganizer">Select the next question to start the discussion.</small>
-          <small *ngIf="!isOrganizer">The organizer will select a question from the queue.</small>
-          <button class="primary-btn pick-btn" *ngIf="isOrganizer" type="button"
-            [disabled]="busy || !pendingQuestions.length || isMeetingEnded()" (click)="pickNext()">Pick next question <span>→</span></button>
-        </div>
-      </ng-template>
-    </section>
-    <section class="panel answers-panel">
-      <div class="panel-heading green-line">
-        <h2>Answered questions</h2><span>{{ answers.length }} answered</span>
-      </div>
-      <div class="answer-list">
-        <article class="answer-card" *ngFor="let a of answers; let i = index">
-          <div class="answer-card-top">
-            <span class="answer-number">Q{{ questionId(a) }}</span>
-            <span class="answered-label">✓ Answered</span>
+          <div class="organizer-controls" *ngIf="canAnswerQuestions()">
+            <div class="button-row"><button class="success-btn" type="button" [disabled]="busy"
+                (click)="markAnswered()">✓ Mark as answered</button><button type="button"
+                [disabled]="busy || !isOrganizer" *ngIf="isOrganizer" (click)="skipQuestion()">↩ Skip / back to
+                queue</button></div>
           </div>
-          <p class="answer-question">{{ questionTextOf(a) || 'Question text is missing in the database.' }}</p>
-          <div class="answer-person">
-            <span class="answer-person-avatar">{{ (nameOf(a) || 'P').charAt(0).toUpperCase() }}</span>
-            <span><b>Asked by</b><small>{{ nameOf(a) }}</small></span>
+        </div>
+        <ng-template #nobodySpeaking>
+          <div class="speaking-content idle-content">
+            <div class="idle-orbit">
+              <div class="mic-icon">🎙</div>
+            </div>
+            <span class="idle-kicker">DISCUSSION SPACE</span>
+            <p>Nobody is speaking right now.</p>
+            <small *ngIf="isOrganizer">Select the next question to start the discussion.</small>
+            <small *ngIf="!isOrganizer">The organizer will select a question from the queue.</small>
+            <button class="primary-btn pick-btn" *ngIf="isOrganizer" type="button"
+              [disabled]="busy || !pendingQuestions.length || isMeetingEnded()" (click)="pickNext()">Pick next question
+              <span>→</span></button>
           </div>
-          <div class="answer-person">
-            <span class="answer-person-avatar organizer-avatar">✓</span>
-            <span><b>Marked answered by</b><small>{{ answeredByOf(a) }}</small></span>
-          </div>
-          <small class="answer-org" *ngIf="organizationOf(a)">{{ organizationOf(a) }}</small>
-          <p class="answer-note" *ngIf="a.answerText || a.AnswerText || a.notes || a.Notes">{{ a.answerText || a.AnswerText || a.notes || a.Notes }}</p>
-        </article>
-        <div class="empty-state" *ngIf="!answers.length">Answered questions and notes appear here.</div>
-      </div>
-    </section>
+        </ng-template>
+      </section>
+      <section class="panel answers-panel">
+        <div class="panel-heading green-line">
+          <h2>Answered questions</h2><span>{{ answers.length }} answered</span>
+        </div>
+        <div class="answer-list">
+          <article class="answer-card" *ngFor="let a of answers; let i = index">
+            <div class="answer-card-top">
+              <span class="answer-number">Q{{ questionId(a) }}</span>
+              <span class="answered-label">✓ Answered</span>
+            </div>
+            <p class="answer-question">{{ questionTextOf(a) || 'Question text is missing in the database.' }}</p>
+            <div class="answer-person">
+              <span class="answer-person-avatar">{{ (nameOf(a) || 'P').charAt(0).toUpperCase() }}</span>
+              <span><b>Asked by</b><small>{{ nameOf(a) }}</small></span>
+            </div>
+            <div class="answer-person">
+              <span class="answer-person-avatar organizer-avatar">✓</span>
+              <span><b>Marked answered by</b><small>{{ answeredByOf(a) }}</small></span>
+            </div>
+            <small class="answer-org" *ngIf="organizationOf(a)">{{ organizationOf(a) }}</small>
+            <p class="answer-note" *ngIf="a.answerText || a.AnswerText || a.notes || a.Notes">{{ a.answerText ||
+              a.AnswerText || a.notes || a.Notes }}</p>
+          </article>
+          <div class="empty-state" *ngIf="!answers.length">Answered questions and notes appear here.</div>
+        </div>
+      </section>
     </div>
   </main>
   <section class="summary-panel" *ngIf="joined && summaryVisible">
@@ -262,4 +249,44 @@
         mail.EmailTo }} · {{ mail.createdAt || mail.CreatedAt }}</small></div>
     <div class="empty-state" *ngIf="!emailHistory.length">No email history found.</div>
   </section>
+
+  <footer class="meeting-action-footer" *ngIf="meeting && joined">
+    <div class="footer-meeting-state"><span class="footer-live-dot"></span><span>{{ meeting.status }}</span></div>
+    <div class="footer-actions">
+      <button class="footer-ask-btn" type="button" *ngIf="!isMeetingEnded()" (click)="openQuestionModal()"><i
+          class="fa fa-comments" aria-hidden="true"></i><span>Ask a question</span></button>
+      <button class="footer-leave-btn" type="button" (click)="leaveParticipantSession()"><i class="fa fa-sign-out"
+          aria-hidden="true"></i><span>Leave meeting</span></button>
+      <button class="footer-end-btn" type="button" *ngIf="isOrganizer" [disabled]="busy || isMeetingEnded()"
+        (click)="endMeeting()"><i class="fa fa-stop-circle" aria-hidden="true"></i><span>End meeting</span></button>
+    </div>
+  </footer>
+
+  <div class="question-modal-backdrop" *ngIf="questionModalOpen" (click)="closeQuestionModal()">
+    <section class="question-modal" role="dialog" aria-modal="true" aria-labelledby="askQuestionTitle"
+      (click)="$event.stopPropagation()">
+      <div class="question-modal-head">
+        <div><span class="modal-kicker">MEETING QUESTION</span>
+          <h2 id="askQuestionTitle">Ask a question</h2>
+        </div><button type="button" class="modal-close" (click)="closeQuestionModal()">×</button>
+      </div>
+      <form class="question-form" (ngSubmit)="submitQuestion()">
+        <div class="form-heading">
+          <div class="form-avatar">{{ participantInitials }}</div>
+          <div><span class="form-label">ASK THE ORGANIZER</span>
+            <div class="signed-in-note">Posting as <strong>{{ participant && participant.name }}</strong></div>
+          </div>
+        </div>
+        <textarea name="questionText" [(ngModel)]="questionText" rows="4" placeholder="What would you like to ask?"
+          required></textarea>
+        <div class="question-form-footer"><label class="priority-control"><span>Priority</span><select
+              name="questionPriority" [(ngModel)]="questionPriority">
+              <option value="High">High</option>
+              <option value="Normal">Normal</option>
+              <option value="Low">Low</option>
+            </select></label><button class="primary-btn" type="submit" [disabled]="busy || !questionText.trim()">{{ busy
+            ? 'Submitting…' : 'Submit question →' }}</button></div>
+      </form>
+    </section>
+  </div>
 </div>
