@@ -145,13 +145,16 @@
               <span class="question-number">Q{{ q.questionNumber || q.QuestionNumber || questionId(q) }}</span>
               <span class="question-status" [ngClass]="'status-' + statusOf(q)">{{ statusOf(q) }}</span>
             </div>
-            <p class="question-copy">{{ questionTextOf(q) }}</p>
+            <p class="question-copy question-preview">{{ questionTextOf(q) }}</p>
+            <button class="read-more-btn" type="button" *ngIf="questionTextOf(q).length > 180"
+              (click)="openQuestionPreview(questionTextOf(q))">Read more</button>
             <div class="question-card-bottom">
               <span class="question-author"><span class="author-avatar">{{ (nameOf(q) || 'U').charAt(0).toUpperCase()
                   }}</span><span><b>{{ nameOf(q) }}</b><small>{{ organizationOf(q) || 'Participant'
                     }}</small></span></span>
               <div class="question-actions" *ngIf="canAnswerQuestions() && statusOf(q) === 'pending' && isOrganizer">
-                <button type="button" (click)="answerQuestionFromQueue(q)">Take question →</button></div>
+                <button type="button" (click)="answerQuestionFromQueue(q)">Take question →</button>
+              </div>
             </div>
           </article>
           <div class="empty-state" *ngIf="!pendingQuestions.length">No pending questions. New questions will appear
@@ -168,10 +171,12 @@
               <span class="current-question-number">QUESTION #{{ questionNumberOf(currentQuestion) }}</span>
               <span class="current-question-live">● NOW DISCUSSING</span>
             </div>
-            <div class="current-question-text">
+            <div class="current-question-text question-preview">
               {{ questionTextOf(currentQuestion) || 'Question text is missing from the MeetingQuestions record. The API
               must return QuestionText.' }}
             </div>
+            <button class="read-more-btn" type="button" *ngIf="questionTextOf(currentQuestion).length > 180"
+              (click)="openQuestionPreview(questionTextOf(currentQuestion))">Read more</button>
             <div class="current-participant">
               <div class="current-participant-avatar">{{ nameOf(currentQuestion).charAt(0).toUpperCase() }}</div>
               <div class="current-participant-info">
@@ -215,7 +220,10 @@
               <span class="answer-number">Q{{ questionId(a) }}</span>
               <span class="answered-label">✓ Answered</span>
             </div>
-            <p class="answer-question">{{ questionTextOf(a) || 'Question text is missing in the database.' }}</p>
+            <p class="answer-question question-preview">{{ questionTextOf(a) || 'Question text is missing in the
+              database.' }}</p>
+            <button class="read-more-btn" type="button" *ngIf="questionTextOf(a).length > 180"
+              (click)="openQuestionPreview(questionTextOf(a))">Read more</button>
             <div class="answer-person">
               <span class="answer-person-avatar">{{ (nameOf(a) || 'P').charAt(0).toUpperCase() }}</span>
               <span><b>Asked by</b><small>{{ nameOf(a) }}</small></span>
@@ -261,6 +269,16 @@
         (click)="endMeeting()"><i class="fa fa-stop-circle" aria-hidden="true"></i><span>End meeting</span></button>
     </div>
   </footer>
+
+  <div class="question-preview-backdrop" *ngIf="questionPreviewOpen" (click)="closeQuestionPreview()">
+    <section class="question-preview-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+      <div class="question-modal-head">
+        <h2>Complete question</h2>
+        <button type="button" class="modal-close" (click)="closeQuestionPreview()">×</button>
+      </div>
+      <p>{{ questionPreviewText }}</p>
+    </section>
+  </div>
 
   <div class="question-modal-backdrop" *ngIf="questionModalOpen" (click)="closeQuestionModal()">
     <section class="question-modal" role="dialog" aria-modal="true" aria-labelledby="askQuestionTitle"

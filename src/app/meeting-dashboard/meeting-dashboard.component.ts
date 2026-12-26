@@ -58,8 +58,43 @@ export class MeetingDashboardComponent implements OnInit {
   profileLoading = false;
   insightsLoading = false;
 
-  errorMessage = '';
-  successMessage = '';
+  private _errorMessage = '';
+  private _successMessage = '';
+  private errorMessageTimer: any;
+  private successMessageTimer: any;
+
+  get errorMessage(): string {
+    return this._errorMessage;
+  }
+
+  set errorMessage(value: string) {
+    this._errorMessage = value || '';
+    if (this.errorMessageTimer) {
+      clearTimeout(this.errorMessageTimer);
+    }
+    if (this._errorMessage) {
+      this.errorMessageTimer = setTimeout(() => {
+        this._errorMessage = '';
+      }, 3000);
+    }
+  }
+
+  get successMessage(): string {
+    return this._successMessage;
+  }
+
+  set successMessage(value: string) {
+    this._successMessage = value || '';
+    if (this.successMessageTimer) {
+      clearTimeout(this.successMessageTimer);
+    }
+    if (this._successMessage) {
+      this.successMessageTimer = setTimeout(() => {
+        this._successMessage = '';
+      }, 3000);
+    }
+  }
+
   profileMessage = '';
 
   searchText = '';
@@ -191,8 +226,13 @@ export class MeetingDashboardComponent implements OnInit {
       try { return value ? (JSON.parse(value) || {}) : {}; } catch (e) { return {}; }
     };
 
-    const stored = parse(localStorage.getItem('currentUser'));
+    const stored = Object.assign(
+      {},
+      parse(localStorage.getItem('user')),
+      parse(localStorage.getItem('currentUser'))
+    );
     const membership = parse(sessionStorage.getItem('currentMembership'));
+    const storedOrganization = parse(localStorage.getItem('currentOrganization'));
 
     const pick = (source: any, names: string[]): any => {
       for (let i = 0; i < names.length; i++) {
@@ -207,11 +247,18 @@ export class MeetingDashboardComponent implements OnInit {
     // Prefer the active membership for organization values.
     const organizationID =
       pick(membership, ['OrganizationID', 'organizationID', 'OrganizationId']) ||
-      pick(stored, ['OrganizationID', 'organizationID', 'OrganizationId']);
+      pick(stored, ['OrganizationID', 'organizationID', 'OrganizationId']) ||
+      localStorage.getItem('currentOrgID') ||
+      localStorage.getItem('OrganizationID') || '';
 
     const organizationName =
       pick(membership, ['OrganizationName', 'organizationName', 'OrganisationName', 'organisationName', 'Name']) ||
-      pick(stored, ['OrganizationName', 'organizationName', 'OrganisationName', 'organisationName']);
+      pick(stored, ['OrganizationName', 'organizationName', 'OrganisationName', 'organisationName']) ||
+      pick(storedOrganization, ['OrganizationName', 'organizationName', 'OrganisationName', 'organisationName', 'Name']) ||
+      localStorage.getItem('currentOrgName') ||
+      localStorage.getItem('OrganizationName') ||
+      localStorage.getItem('organizationName') ||
+      '';
 
     return {
       UserInfoID: pick(stored, ['UserInfoID', 'userInfoID', 'UserInfoId']) ||
@@ -328,12 +375,8 @@ export class MeetingDashboardComponent implements OnInit {
     this.organizationID = selectedOrgID;
 
 
-    if (!this.organizationName) {
-      this.profileLoading = false;
-      this.errorMessage = 'Organization name was not returned in the active login membership.';
-      return;
-    }
-
+    // OrganizationID is sufficient to load meetings. The display name is
+    // read from the login storage above when available; it is not an access check.
     this.profileLoading = false;
     this.errorMessage = '';
 
@@ -345,7 +388,7 @@ export class MeetingDashboardComponent implements OnInit {
     this.contextLoaded = true;
 
     this.loadEmployeeDetails();
-    this.loadMeetings();
+    this.loadMeetings(true);
   }
 
   private loadEmployeeDetails(): void {
@@ -469,7 +512,7 @@ export class MeetingDashboardComponent implements OnInit {
     };
   }
 
-  loadMeetings(): void {
+  loadMeetings(isInitialLoad: boolean = false): void {
     if (!this.organizationID || this.organizationID <= 0) {
       this.errorMessage = 'A valid organization is required to load meetings.';
       return;
@@ -489,10 +532,22 @@ export class MeetingDashboardComponent implements OnInit {
           .filter((item: Meeting) => !item.organizationID || item.organizationID === this.organizationID);
         this.loading = false;
         this.applyFilters();
+
+        // One automatic retry on first entry handles a transient production
+        // response while the login/session context is becoming available.
+        if (isInitialLoad && !this.meetings.length) {
+          setTimeout(() => this.loadMeetings(false), 1000);
+        }
       },
       (error: any) => {
         console.error('MeetingSelectAll API error:', error);
         this.loading = false;
+
+        if (isInitialLoad) {
+          setTimeout(() => this.loadMeetings(false), 1000);
+          return;
+        }
+
         this.errorMessage = this.getErrorMessage(error, 'Unable to load meetings.');
       }
     );

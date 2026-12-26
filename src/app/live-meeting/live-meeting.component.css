@@ -3462,3 +3462,108 @@
     min-height: 32px;
   }
 }
+
+/* Requested changes only: long-question preview, mobile column consistency and footer appearance. */
+.question-preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.read-more-btn {
+  border: 0;
+  padding: 0;
+  margin: -5px 0 9px;
+  color: #3c5fbd;
+  background: transparent;
+  font-size: 10px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.question-preview-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(15, 25, 46, .52);
+}
+
+.question-preview-modal {
+  width: min(100%, 560px);
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 22px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 20px 60px rgba(8, 17, 38, .25);
+}
+
+.question-preview-modal .question-modal-head {
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.question-preview-modal h2 {
+  margin: 0;
+  color: #25334b;
+  font-size: 18px;
+}
+
+.question-preview-modal p {
+  margin: 0;
+  color: #34415a;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .workspace {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas:
+      "current"
+      "pending"
+      "answered" !important;
+  }
+
+  .meeting-action-footer {
+    justify-content: center;
+    border-top: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .footer-meeting-state {
+    display: none;
+  }
+
+  .footer-actions {
+    width: min(100%, 520px);
+    justify-content: center;
+  }
+}
+
+
+/* Footer: show only the centered fixed action buttons on every screen size. */
+.meeting-action-footer {
+  justify-content: center;
+  border-top: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.footer-meeting-state {
+  display: none;
+}
+
+.footer-actions {
+  width: min(100%, 520px);
+  justify-content: center;
+}

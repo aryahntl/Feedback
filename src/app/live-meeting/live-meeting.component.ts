@@ -74,6 +74,8 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
   questionText = '';
   questionPriority = 'Normal';
   questionModalOpen = false;
+  questionPreviewOpen = false;
+  questionPreviewText = '';
   profileMenuOpen = false;
 
   questions: any[] = [];
@@ -103,8 +105,11 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
 
     // Polling keeps the question queue synchronized until SignalR is introduced.
     this.refreshSubscription = interval(4000).subscribe(() => {
-      if (this.meeting && this.joined && !this.isMeetingEnded()) {
-        this.refreshActivity(false);
+      if (this.meeting && this.joined) {
+        this.refreshMeetingStatus();
+        if (!this.isMeetingEnded()) {
+          this.refreshActivity(false);
+        }
       }
     });
 
@@ -680,6 +685,30 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
     );
   }
 
+  private refreshMeetingStatus(): void {
+    if (!this.meeting) {
+      return;
+    }
+
+    this.api.postUrlData(this.endpoints.meetingsAll, {}).subscribe(
+      (res: any) => {
+        const rows = this.unwrapList(res, ['meetingList', 'MeetingList']);
+        const row = rows.find((item: any) =>
+          Number(item.meetingId || item.MeetingId || 0) === this.meeting.meetingId
+        );
+
+        if (row) {
+          this.meeting.status = row.status || row.Status || this.meeting.status;
+          if (this.isMeetingEnded()) {
+            this.questionModalOpen = false;
+            this.questionText = '';
+          }
+        }
+      },
+      () => { }
+    );
+  }
+
   private normalizeMeeting(row: any): MeetingInfo {
     return {
       meetingId: Number(row.meetingId || row.MeetingId || 0),
@@ -1087,6 +1116,16 @@ export class LiveMeetingComponent implements OnInit, OnDestroy {
 
   closeQuestionModal(): void {
     this.questionModalOpen = false;
+  }
+
+  openQuestionPreview(questionText: string): void {
+    this.questionPreviewText = questionText || '';
+    this.questionPreviewOpen = true;
+  }
+
+  closeQuestionPreview(): void {
+    this.questionPreviewOpen = false;
+    this.questionPreviewText = '';
   }
 
   shareMeetingByEmail(): void {
