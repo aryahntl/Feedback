@@ -16,7 +16,7 @@
     <section class="content">
       <div class="page-heading">
         <div>
-          <div class="eyebrow">MEETING ORGANIZER</div>
+          <div class="eyebrow">Welcome, {{ displayName }}</div>
           <!-- <h1>Meeting Dashboard</h1> -->
           <p>Plan, manage and track meetings across your organization.</p>
         </div>
@@ -25,49 +25,11 @@
         </button>
       </div>
 
-      <div class="user-context-card" *ngIf="organizationID">
-        <div class="user-context-avatar photo-avatar">
-          <img *ngIf="employeePhotoUrl" [src]="employeePhotoUrl" [alt]="displayName" (error)="employeePhotoUrl = ''">
-          <span *ngIf="!employeePhotoUrl">{{ avatarInitial }}</span>
-        </div>
-        <div class="user-context-info">
-          <strong>Welcome, {{ displayName }}</strong>
-          <span>{{ organizationName }}</span>
-          <small>{{ displayEmail || 'Email not available' }}<span *ngIf="displayJobTitle"> · {{ displayJobTitle
-              }}</span></small>
-          <small class="profile-note" *ngIf="profileMessage">{{ profileMessage }}</small>
-        </div>
-        <div class="user-context-meta">
-          <small>ORGANIZATION ID</small>
-          <strong>{{ organizationID }}</strong>
-          <small class="login-role">Login role: {{ loggedInUser.role || '—' }}</small>
-        </div>
-      </div>
-
       <div class="alert error-alert" *ngIf="errorMessage">
         <span>{{ errorMessage }}</span><button type="button" (click)="clearMessages()">×</button>
       </div>
       <div class="alert success-alert" *ngIf="successMessage">
         <span>{{ successMessage }}</span><button type="button" (click)="clearMessages()">×</button>
-      </div>
-
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-icon blue">▦</div>
-          <div><span>Total Meetings</span><strong>{{ getCount('All') }}</strong></div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon orange">◷</div>
-          <div><span>Upcoming</span><strong>{{ getCount('Upcoming') }}</strong></div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon green">●</div>
-          <div><span>Live Now</span><strong>{{ getCount('Live') }}</strong></div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-icon purple">✓</div>
-          <div><span>Ended</span><strong>{{ getCount('Ended') }}</strong></div>
-        </div>
       </div>
 
       <section class="meeting-panel">
@@ -202,6 +164,74 @@
           <textarea name="description" [(ngModel)]="form.description" rows="3"
             placeholder="Add meeting description"></textarea>
         </label>
+
+        <!-- Invitation Recipients -->
+        <div class="recipient-section full-width">
+
+          <div class="recipient-heading">
+            <div>
+              <h3>Meeting Invitations</h3>
+              <p>Add recipients manually or import them from Excel.</p>
+            </div>
+
+            <span class="recipient-count">
+              {{ invitationRecipients.length }} Recipients
+            </span>
+          </div>
+
+          <!-- Excel Upload -->
+          <div class="recipient-upload">
+            <label>
+              Upload Excel File
+              <input type="file" accept=".xlsx,.xls,.csv" (change)="onRecipientFileSelected($event)">
+            </label>
+
+            <small *ngIf="recipientFileName">
+              Selected: {{ recipientFileName }}
+            </small>
+
+            <small>
+              Excel columns required: Name, Email
+            </small>
+          </div>
+
+          <!-- Manual Entry -->
+          <div class="recipient-manual">
+
+            <input type="text" [(ngModel)]="newRecipientName" name="recipientName" placeholder="Recipient name">
+
+            <input type="email" [(ngModel)]="newRecipientEmail" name="recipientEmail" placeholder="Recipient email">
+
+            <button type="button" class="secondary-button" (click)="addRecipient()">
+              Add Recipient
+            </button>
+
+          </div>
+
+          <!-- Recipient List -->
+          <div class="recipient-list" *ngIf="invitationRecipients.length">
+
+            <div class="recipient-item" *ngFor="let recipient of invitationRecipients; let i = index">
+
+              <div>
+                <strong>{{ recipient.name }}</strong>
+                <small>{{ recipient.email }}</small>
+              </div>
+
+              <button type="button" (click)="removeRecipient(i)">
+                Remove
+              </button>
+
+            </div>
+
+          </div>
+
+          <small class="field-hint">
+            Recipients are used only for this invitation session.
+            They are not saved as meeting attendees.
+          </small>
+
+        </div>
 
 
         <div class="organizer-note full-width">

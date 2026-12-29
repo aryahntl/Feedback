@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { Api } from '../services/api';
 import { AuthService } from '../services/auth.service';
 import { forkJoin } from 'rxjs';
+import * as XLSX from 'xlsx';
 
 
 interface Meeting {
@@ -37,7 +38,11 @@ export class MeetingDashboardComponent implements OnInit {
   selectedMeeting: Meeting | null = null;
 
 
-
+  invitationRecipients: any[] = [];
+  newRecipientName = '';
+  newRecipientEmail = '';
+  recipientFileName = '';
+  invitationSending = false;
 
   copyLinkMessage = '';
 
@@ -152,6 +157,112 @@ export class MeetingDashboardComponent implements OnInit {
       meeting.meetingCode
     ]);
 
+  }
+
+  addRecipient(): void {
+    const name = (this.newRecipientName || '').trim();
+    const email = (this.newRecipientEmail || '').trim().toLowerCase();
+
+    if (!name || !email) {
+      this.errorMessage = 'Please enter recipient name and email.';
+      return;
+    }
+
+    if (!this.isValidEmail(email)) {
+      this.errorMessage = 'Please enter a valid email address.';
+      return;
+    }
+
+    if (this.invitationRecipients.some(x => x.email.toLowerCase() === email)) {
+      this.errorMessage = 'This email address is already added.';
+      return;
+    }
+
+    this.invitationRecipients.push({ name: name, email: email });
+
+    this.newRecipientName = '';
+    this.newRecipientEmail = '';
+    this.errorMessage = '';
+  }
+
+  removeRecipient(index: number): void {
+    this.invitationRecipients.splice(index, 1);
+  }
+
+  private isValidEmail(email: string): boolean {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  }
+
+  onRecipientFileSelected(event: any): void {
+    const file = event.target.files && event.target.files[0];
+
+    if (!file) {
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = (e: any) => {
+      try {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+
+        const rows: any[] = XLSX.utils.sheet_to_json(sheet, {
+          defval: ''
+        });
+
+        if (!rows.length) {
+          this.errorMessage = 'The Excel file is empty.';
+          return;
+        }
+
+        const headers = Object.keys(rows[0]).map(x => x.trim().toLowerCase());
+
+        if (headers.indexOf('name') === -1 || headers.indexOf('email') === -1) {
+          this.errorMessage = 'Excel must contain Name and Email columns.';
+          return;
+        }
+
+        let added = 0;
+
+        rows.forEach(row => {
+          const nameKey = Object.keys(row).find(
+            x => x.trim().toLowerCase() === 'name'
+          );
+
+          const emailKey = Object.keys(row).find(
+            x => x.trim().toLowerCase() === 'email'
+          );
+
+          const name = nameKey ? String(row[nameKey]).trim() : '';
+          const email = emailKey ? String(row[emailKey]).trim().toLowerCase() : '';
+
+          if (
+            name &&
+            this.isValidEmail(email) &&
+            !this.invitationRecipients.some(
+              x => x.email.toLowerCase() === email
+            )
+          ) {
+            this.invitationRecipients.push({ name: name, email: email });
+            added++;
+          }
+        });
+
+        this.recipientFileName = file.name;
+
+        this.successMessage = added + ' recipient(s) imported successfully.';
+        this.errorMessage = '';
+
+      } catch (error) {
+        this.errorMessage = 'Unable to read Excel file. Please check its format.';
+      }
+    };
+
+    reader.readAsArrayBuffer(file);
+    event.target.value = '';
   }
 
   private loadLoginContext(): void {
@@ -620,13 +731,21 @@ export class MeetingDashboardComponent implements OnInit {
       this.errorMessage = 'No organization is selected. Select an organization in the header and try again.';
       return;
     }
+
     this.isEditMode = false;
     this.selectedMeeting = null;
     this.form = this.getEmptyForm();
+
+    this.invitationRecipients = [];
+    this.newRecipientName = '';
+    this.newRecipientEmail = '';
+    this.recipientFileName = '';
+
     this.endTimeManuallyChanged = false;
     this.form.status = 'Scheduled';
     this.form.organizationID = this.organizationID;
     this.form.meetingCode = this.generateMeetingCode();
+
     this.showForm = true;
     this.clearMessages();
   }
@@ -650,6 +769,10 @@ export class MeetingDashboardComponent implements OnInit {
       createdByName: meeting.createdByName || '',
       updatedByUser: this.displayName || 'CAPS User'
     };
+    this.invitationRecipients = [];
+    this.newRecipientName = '';
+    this.newRecipientEmail = '';
+    this.recipientFileName = '';
     this.showForm = true;
     this.clearMessages();
   }
@@ -690,65 +813,238 @@ export class MeetingDashboardComponent implements OnInit {
 
   saveMeeting(): void {
     this.clearMessages();
+
+    // 1. Validate organization
     if (!this.organizationID || this.organizationID <= 0) {
       this.errorMessage = 'No organization is selected. Select an organization and try again.';
       return;
     }
+
+    // 2. Validate meeting title
     if (!this.form.title || !this.form.title.trim()) {
       this.errorMessage = 'Please enter a meeting title.';
       return;
     }
+
+    // 3. Validate start date
     if (!this.form.scheduledStartAt) {
       this.errorMessage = 'Please select meeting start date and time.';
       return;
     }
-    if (this.form.scheduledEndAt && new Date(this.form.scheduledEndAt).getTime() <= new Date(this.form.scheduledStartAt).getTime()) {
-      this.errorMessage = 'Meeting end date and time must be later than the start date and time.';
+
+    // 4. Validate end date
+    if (
+      this.form.scheduledEndAt &&
+      new Date(this.form.scheduledEndAt).getTime() <=
+      new Date(this.form.scheduledStartAt).getTime()
+    ) {
+      this.errorMessage =
+        'Meeting end date and time must be later than the start date and time.';
       return;
     }
 
-    const activeUserName = (this.displayName || this.loggedInUser.name || 'CAPS User').trim();
-    const activeUserExternalID = this.getExternalUserId(this.readCurrentUser());
+    const activeUserName =
+      (this.displayName || this.loggedInUser.name || 'CAPS User').trim();
+
+    const activeUserExternalID =
+      this.getExternalUserId(this.readCurrentUser());
+
     if (!activeUserExternalID) {
-      this.errorMessage = 'Your CAPS login is missing the external user identity mapping. Please sign in again.';
+      this.errorMessage =
+        'Your CAPS login is missing the external user identity mapping. Please sign in again.';
       return;
     }
 
+    // 5. Prepare existing meeting payload
     const payload: any = {
       MeetingId: this.isEditMode ? Number(this.form.meetingId) : 0,
-      OrganizationID: this.isEditMode ? Number(this.form.organizationID || this.organizationID) : Number(this.organizationID),
+
+      OrganizationID: this.isEditMode
+        ? Number(this.form.organizationID || this.organizationID)
+        : Number(this.organizationID),
+
       MeetingCode: this.form.meetingCode || this.generateMeetingCode(),
+
       Title: this.form.title.trim(),
+
       Description: this.form.description || '',
+
       MeetingType: this.form.meetingType || 'General',
-      Status: this.isEditMode ? (this.form.status || 'Scheduled') : 'Scheduled',
+
+      Status: this.isEditMode
+        ? (this.form.status || 'Scheduled')
+        : 'Scheduled',
+
       ScheduledFrom: this.toApiDateTime(this.form.scheduledStartAt),
-      ScheduledTo: this.form.scheduledEndAt ? this.toApiDateTime(this.form.scheduledEndAt) : null,
-      CreatedByExternalUserId: this.isEditMode ? (this.form.createdByExternalUserId || activeUserExternalID) : activeUserExternalID,
-      CreatedByEmail: this.isEditMode ? (this.form.createdByEmail || this.displayEmail || '') : (this.displayEmail || this.loggedInUser.email || ''),
+
+      ScheduledTo: this.form.scheduledEndAt
+        ? this.toApiDateTime(this.form.scheduledEndAt)
+        : null,
+
+      CreatedByExternalUserId: this.isEditMode
+        ? (this.form.createdByExternalUserId || activeUserExternalID)
+        : activeUserExternalID,
+
+      CreatedByEmail: this.isEditMode
+        ? (this.form.createdByEmail || this.displayEmail || '')
+        : (this.displayEmail || this.loggedInUser.email || ''),
+
       UpdatedByUser: activeUserName
     };
 
     this.saving = true;
-    const endpoint = this.isEditMode ? 'MeetingUpdate' : 'MeetingInsert';
+
+    const endpoint = this.isEditMode
+      ? 'MeetingUpdate'
+      : 'MeetingInsert';
+
+    // 6. Save or update meeting
     this.api.postUrlData(endpoint, payload).subscribe(
+
       (response: any) => {
-        const returnedId = Number(response && (response.MeetingId || response.meetingId ||
-          (response.data && (response.data.MeetingId || response.data.meetingId)))) || 0;
-        if (!this.isEditMode && !returnedId) {
+
+        const returnedId = Number(
+          response && (
+            response.MeetingId ||
+            response.meetingId ||
+            (
+              response.data && (
+                response.data.MeetingId ||
+                response.data.meetingId
+              )
+            )
+          )
+        ) || 0;
+
+        const meetingId = this.isEditMode
+          ? Number(this.form.meetingId)
+          : returnedId;
+
+        if (!meetingId) {
           this.saving = false;
-          this.errorMessage = 'Meeting was saved, but MeetingId was not returned by the API.';
+
+          this.errorMessage =
+            'Meeting was saved, but MeetingId was not returned by the API.';
+
           this.loadMeetings();
           return;
         }
-        this.saving = false;
-        this.showForm = false;
-        this.successMessage = this.isEditMode ? 'Meeting updated successfully.' : 'Meeting created successfully.';
-        this.loadMeetings();
+
+        // 7. If no recipients were entered, finish normally
+        if (
+          !this.invitationRecipients ||
+          this.invitationRecipients.length === 0
+        ) {
+          this.saving = false;
+          this.showForm = false;
+
+          this.successMessage = this.isEditMode
+            ? 'Meeting updated successfully.'
+            : 'Meeting created successfully.';
+
+          this.loadMeetings();
+          return;
+        }
+
+        // 8. Prepare meeting invitation details
+        const meetingUrl =
+          window.location.origin +
+          '/meeting/join/' +
+          encodeURIComponent(payload.MeetingCode);
+
+        const meetingDate = new Date(
+          this.form.scheduledStartAt
+        ).toLocaleString('en-IN', {
+          day: '2-digit',
+          month: 'long',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true
+        });
+
+        // 9. Prepare JSON according to MeetingEmailAPI request model
+        const invitationPayload = {
+          meetingTitle: this.form.title.trim(),
+
+          meetingDate: meetingDate,
+
+          meetingUrl: meetingUrl,
+
+          recipients: this.invitationRecipients.map(
+            (recipient: any) => ({
+              name: recipient.name,
+              email: recipient.email
+            })
+          )
+        };
+
+        // 10. Send invitations
+        this.api.postUrlData(
+          'MeetingSendInvitations',
+          invitationPayload
+        ).subscribe(
+
+          (emailResponse: any) => {
+
+            this.saving = false;
+            this.showForm = false;
+
+            const sent = Number(
+              emailResponse && emailResponse.Sent
+            ) || 0;
+
+            const failed = Number(
+              emailResponse && emailResponse.FailedCount
+            ) || 0;
+
+            this.successMessage =
+              (this.isEditMode
+                ? 'Meeting updated successfully. '
+                : 'Meeting created successfully. ') +
+              sent + ' invitation(s) sent.' +
+              (failed > 0
+                ? ' ' + failed + ' invitation(s) failed.'
+                : '');
+
+            // Clear temporary recipients
+            this.invitationRecipients = [];
+            this.newRecipientName = '';
+            this.newRecipientEmail = '';
+            this.recipientFileName = '';
+
+            this.loadMeetings();
+
+          },
+
+          (emailError: any) => {
+
+            // Meeting remains saved even if email sending fails.
+            this.saving = false;
+            this.showForm = false;
+
+            this.successMessage =
+              'Meeting saved successfully, but invitation emails could not be sent.';
+
+            console.error(
+              'Meeting invitation error:',
+              emailError
+            );
+
+            this.loadMeetings();
+          }
+        );
       },
+
+      // 11. Meeting save error
       (error: any) => {
+
         this.saving = false;
-        this.errorMessage = this.getErrorMessage(error, 'Unable to save meeting.');
+
+        this.errorMessage = this.getErrorMessage(
+          error,
+          'Unable to save meeting.'
+        );
       }
     );
   }
