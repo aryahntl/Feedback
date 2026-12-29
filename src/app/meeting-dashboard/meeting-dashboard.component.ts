@@ -42,7 +42,6 @@ export class MeetingDashboardComponent implements OnInit {
   newRecipientName = '';
   newRecipientEmail = '';
   recipientFileName = '';
-  invitationSending = false;
 
   copyLinkMessage = '';
 
@@ -56,7 +55,6 @@ export class MeetingDashboardComponent implements OnInit {
   loggedInEmployee: any = null;
   employeePhotoUrl = '';
   userRoleName = '';
-  contextLoaded = false;
 
   loading = false;
   saving = false;
@@ -109,22 +107,15 @@ export class MeetingDashboardComponent implements OnInit {
   sidebarCollapsed = false;
   mobileSidebarOpen = false;
   endTimeManuallyChanged = false;
-  editableStatuses: string[] = ['Scheduled', 'Live', 'Ended', 'Cancelled'];
 
   meetingInsights: any = {
     attendees: [],
-    agenda: [],
-    invitations: [],
-    questions: [],
-    answers: []
+    questions: []
   };
 
   meetingTypes: string[] = [
     'General', 'Training', 'Review', 'Board Meeting', 'Town Hall', 'Other'
   ];
-
-  // Database constraint CK_Meetings_Status permits Scheduled, Live, Ended, Cancelled.
-  statuses: string[] = ['Scheduled', 'Live', 'Ended', 'Cancelled'];
 
   form: any = this.getEmptyForm();
 
@@ -496,7 +487,6 @@ export class MeetingDashboardComponent implements OnInit {
     localStorage.setItem('currentOrgName', this.organizationName);
 
     this.form = this.getEmptyForm();
-    this.contextLoaded = true;
 
     this.loadEmployeeDetails();
     this.loadMeetings(true);
