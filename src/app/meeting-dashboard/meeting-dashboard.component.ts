@@ -429,7 +429,7 @@ export class MeetingDashboardComponent implements OnInit {
     if (clipboard && clipboard.writeText) {
       clipboard.writeText(meetingLink).then(
         () => {
-          this.copyLinkMessage = 'Meeting link copied successfully!';
+          this.successMessage = this.copyLinkMessage = 'Meeting link copied successfully!';
         },
         () => {
           this.copyLinkFallback(meetingLink);
@@ -456,6 +456,7 @@ export class MeetingDashboardComponent implements OnInit {
       this.copyLinkMessage = copied
         ? 'Meeting link copied successfully!'
         : 'Unable to copy meeting link.';
+      if (copied) { this.successMessage = this.copyLinkMessage; }
     } catch (error) {
       this.copyLinkMessage = 'Unable to copy meeting link.';
     }
@@ -704,11 +705,15 @@ export class MeetingDashboardComponent implements OnInit {
       return matchesSearch && matchesFilter;
     });
 
-    this.filteredMeetings.sort((a: Meeting, b: Meeting) => {
-      const first = new Date(a.scheduledStartAt).getTime() || 0;
-      const second = new Date(b.scheduledStartAt).getTime() || 0;
-      return first - second;
-    });
+    this.filteredMeetings.sort((a: Meeting, b: Meeting) => (
+      b.dateAdded ? new Date(b.dateAdded).getTime() : b.meetingId) -
+      (a.dateAdded ? new Date(a.dateAdded).getTime() : a.meetingId
+      ));
+    // this.filteredMeetings.sort((a: Meeting, b: Meeting) => {
+    //   const first = new Date(a.scheduledStartAt).getTime() || 0;
+    //   const second = new Date(b.scheduledStartAt).getTime() || 0;
+    //   return first - second;
+    // });
   }
 
   setFilter(filter: string): void {
